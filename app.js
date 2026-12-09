@@ -178,18 +178,18 @@ async function syncWithAdminDrive(actionType) {
   if (!currentUser) return;
 
   if (!isGasConfigured()) {
-    setSyncStatus('connected', 'Đã đăng nhập • Lưu cục bộ (Chưa gắn URL Apps Script Admin)');
+    setSyncStatus('connected', 'Đã đăng nhập • Lưu cục bộ');
     return;
   }
 
   // Kiểm tra hạn sử dụng Google ID Token (60 phút)
   if (isTokenExpired(currentUser.idToken)) {
     setSyncStatus('', 'Lưu ngoại tuyến • Phiên đăng nhập Google đã hết hạn (60 phút)');
-    showToast('Phiên Google đã hết hạn sau 60 phút. Hãy đăng xuất và đăng nhập lại để đồng bộ Drive.');
+    showToast('Phiên Google đã hết hạn sau 60 phút. Hãy đăng xuất và đăng nhập lại để đồng bộ.');
     return;
   }
 
-  setSyncStatus('syncing', actionType === 'login_and_load' ? 'Đang tải dữ liệu tài khoản...' : 'Đang lưu dữ liệu...');
+  setSyncStatus('syncing', actionType === 'login_and_load' ? 'Đang tải dữ liệu...' : 'Đang lưu dữ liệu...');
 
   try {
     const bodyPayload = {
@@ -215,7 +215,7 @@ async function syncWithAdminDrive(actionType) {
     try {
       result = JSON.parse(rawText);
     } catch (parseErr) {
-      throw new Error('Apps Script chưa bật quyền truy cập "Anyone" hoặc chưa chạy hàm cấp quyền Drive.');
+      throw new Error('Lỗi hệ thống.');
     }
 
     if (!result.success) {
@@ -239,7 +239,7 @@ async function syncWithAdminDrive(actionType) {
     }
 
     const timeStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-    setSyncStatus('connected', `Đã lưu tự động lên Drive lúc ${timeStr}`);
+    setSyncStatus('connected', `Đã được đồng bộ ${timeStr}`);
   } catch (err) {
     setSyncStatus('', `Lưu ngoại tuyến (${err.message})`);
     console.warn('Sync warning:', err.message);
@@ -1373,7 +1373,7 @@ async function fetchAdminUsersList() {
     return;
   }
 
-  tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">⏳ Đang tải danh sách từ Drive Admin...</td></tr>`;
+  tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">⏳ Đang tải danh sách từ hệ thống Admin...</td></tr>`;
 
   try {
     const res = await fetch(APP_CONFIG.GAS_WEBAPP_URL, {
