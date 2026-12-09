@@ -5,7 +5,7 @@
  */
 const APP_CONFIG = {
   GOOGLE_CLIENT_ID: "473970938030-01bgjmdirir7n1nvqcv7c0jnds8c24p3.apps.googleusercontent.com",
-  GAS_WEBAPP_URL: "https://script.google.com/macros/s/AKfycbygu4ILxtETxe_qs0jh4_iw5M8QwNmVCwkjMl-IFIFx5x3y_QzWZ_R7FsWqTCul6WMk/exec"
+  GAS_WEBAPP_URL: "https://script.google.com/macros/s/AKfycbwj-Gt8X2lGwEYH2nM6Lz_POR333KuDZbelHTZa8OYPaoIjrSIFP4XbOW6HqcLWEHOG/exec"
 };
 
 const SESSION_USER_KEY = 'fin_google_user_session_v1';
