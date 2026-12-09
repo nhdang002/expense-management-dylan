@@ -657,12 +657,6 @@
       font-size: 14px;
     }
 
-    .cat-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-    }
-
     .category-body {
       padding: 12px 14px;
       display: flex;
@@ -1112,7 +1106,7 @@
       <div class="brand">
         <div class="brand-icon">💎</div>
         <div>
-          <h1>Quản Lý Thu Chi & Tháp Thanh Khoản 2027</h1>
+          <h1>Quản Lý Thu Chi &amp; Tháp Thanh Khoản 2027</h1>
           <div class="brand-sub">
             <span class="status-dot" id="driveDot"></span>
             <span id="driveStatusText">Lưu cục bộ trên trình duyệt • Sẵn sàng đồng bộ Drive</span>
@@ -1193,7 +1187,7 @@
       </div>
 
       <div class="strategy-banner">
-        <span>🎯 <strong>Nguyên tắc neo dòng tiền:</strong> Khóa tổng chi tiêu sinh hoạt dưới mức thu nhập cố định, dồn 100% phần dư & hoa hồng vào 3 tầng tích lũy cộng dồn.</span>
+        <span>🎯 <strong>Nguyên tắc neo dòng tiền:</strong> Khóa tổng chi tiêu sinh hoạt dưới mức thu nhập cố định, dồn 100% phần dư &amp; hoa hồng vào 3 tầng tích lũy cộng dồn.</span>
       </div>
 
       <div class="income-grid-horizontal" id="incomeList"></div>
@@ -1275,7 +1269,7 @@
         <!-- Monthly Expense Categories & Limits Card -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">🧾 Ngân Sách & Hạn Mức Chi Tiêu Tháng</div>
+            <div class="card-title">🧾 Ngân Sách &amp; Hạn Mức Chi Tiêu Tháng</div>
             <button class="btn btn-outline btn-sm" onclick="addExpenseCategory()">+ Thêm nhóm chi</button>
           </div>
 
@@ -1390,7 +1384,7 @@
           <!-- AI Analysis Result Box -->
           <div class="ai-output-box" id="geminiOutputBox">
             <div style="color:var(--text-secondary);">
-              <strong>Sẵn sàng phân tích dòng tiền & 3 tầng tích lũy:</strong>
+              <strong>Sẵn sàng phân tích dòng tiền &amp; 3 tầng tích lũy:</strong>
               <ul style="margin-top:6px;">
                 <li>Dán <strong>Gemini API Key</strong> vào ô trên và bấm <strong>✨ Phân tích ngay</strong> để nhận đánh giá chi tiết từng khoản chi hằng ngày và lộ trình đạt quỹ dự phòng 3–6 tháng.</li>
                 <li>Hoặc bấm <strong>📋 Copy Prompt</strong> để dán trực tiếp vào khung chat Gemini!</li>
@@ -1407,7 +1401,7 @@
     <div class="modal">
       <div class="modal-head">
         <h2>📊 Xuất Báo Cáo Excel (.xlsx)</h2>
-        <button class="modal-close" onclick="closeModal('excelModal')">×</button>
+        <button class="modal-close" onclick="closeModal('excelModal')">&times;</button>
       </div>
       <div class="modal-body">
         <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">
@@ -1436,11 +1430,11 @@
         <div class="checkbox-list">
           <label class="checkbox-item">
             <input type="checkbox" id="optIncludeDetails" checked onchange="updateExcelPreview()" />
-            <span>Chi tiết nguồn thu, ngân sách tháng & nhật ký chi hằng ngày</span>
+            <span>Chi tiết nguồn thu, ngân sách tháng &amp; nhật ký chi hằng ngày</span>
           </label>
           <label class="checkbox-item">
             <input type="checkbox" id="optIncludePyramid" checked onchange="updateExcelPreview()" />
-            <span>Phân bổ Tháp Thanh Khoản 3 tầng & Tổng cộng dồn</span>
+            <span>Phân bổ Tháp Thanh Khoản 3 tầng &amp; Tổng cộng dồn</span>
           </label>
           <label class="checkbox-item" id="optYearlySheetsRow" style="display:none;">
             <input type="checkbox" id="optSplitMonthlySheets" checked onchange="updateExcelPreview()" />
@@ -1462,8 +1456,8 @@
   <div class="modal-backdrop" id="driveModal">
     <div class="modal">
       <div class="modal-head">
-        <h2>☁️ Đồng Bộ Google Drive & Sao Lưu</h2>
-        <button class="modal-close" onclick="closeModal('driveModal')">×</button>
+        <h2>☁️ Đồng Bộ Google Drive &amp; Sao Lưu</h2>
+        <button class="modal-close" onclick="closeModal('driveModal')">&times;</button>
       </div>
       <div class="modal-body">
         <div style="background:var(--primary-soft); border:1px solid var(--primary-border); border-radius:10px; padding:12px; font-size:12.5px; margin-bottom:14px;">
@@ -1528,14 +1522,14 @@
     <div class="modal" style="max-width:420px;">
       <div class="modal-head">
         <h2>📅 Tạo Kỳ Thu Chi Tháng Mới</h2>
-        <button class="modal-close" onclick="closeModal('newMonthModal')">×</button>
+        <button class="modal-close" onclick="closeModal('newMonthModal')">&times;</button>
       </div>
       <div class="modal-body">
         <label style="display:block; font-size:13px; font-weight:700; margin-bottom:6px;">Chọn tháng / năm:</label>
         <input type="month" id="newMonthPicker" class="input-clean" />
         <label class="checkbox-item" style="margin-top:12px;">
           <input type="checkbox" id="cloneCurrentMonthCheckbox" checked />
-          <span>Sao chép cấu trúc thu nhập, danh mục chi & tỷ lệ tháp từ tháng hiện tại</span>
+          <span>Sao chép cấu trúc thu nhập, danh mục chi &amp; tỷ lệ tháp từ tháng hiện tại</span>
         </label>
       </div>
       <div class="modal-foot">
@@ -1779,6 +1773,12 @@
     }
 
     function renderAll() {
+      const focusedCatId = document.activeElement && document.activeElement.id && document.activeElement.id.startsWith('cat_name_input_')
+        ? document.activeElement.id
+        : null;
+      const selectionStart = focusedCatId ? document.activeElement.selectionStart : null;
+      const selectionEnd = focusedCatId ? document.activeElement.selectionEnd : null;
+
       renderMonthSelect();
       const m = getActiveMonthObj();
       const metrics = computeMonthMetrics(appData.currentMonth);
@@ -1887,9 +1887,23 @@
 
         box.innerHTML = `
           <div class="category-head" onclick="toggleCategory(${cIdx})">
-            <div class="category-head-left">
-              <span class="cat-dot" style="background:${cat.color || '#254EDB'}"></span>
-              <span>${escapeHtml(cat.name)}</span>
+            <div class="category-head-left" onclick="event.stopPropagation()">
+              <input
+                type="color"
+                value="${cat.color || '#254EDB'}"
+                title="Đổi màu nhóm chi"
+                style="width:24px; height:24px; border:none; background:transparent; cursor:pointer; padding:0;"
+                onchange="updateCategoryColor(${cIdx}, this.value)"
+              />
+              <input
+                type="text"
+                id="cat_name_input_${cat.id}"
+                value="${escapeHtml(cat.name)}"
+                placeholder="Nhập tên nhóm chi..."
+                style="width:230px; max-width:52vw; padding:5px 9px; font-weight:700; font-size:13.5px;"
+                onchange="updateCategoryName(${cIdx}, this.value)"
+                onkeydown="if(event.key==='Enter'){ this.blur(); }"
+              />
             </div>
             <div style="display:flex; align-items:center; gap:10px;">
               <strong style="font-size:14px;">${formatVND(displayCatTotal)}</strong>
@@ -1900,6 +1914,16 @@
         `;
         catContainer.appendChild(box);
       });
+
+      if (focusedCatId) {
+        const restored = document.getElementById(focusedCatId);
+        if (restored) {
+          restored.focus();
+          if (selectionStart !== null && selectionEnd !== null) {
+            try { restored.setSelectionRange(selectionStart, selectionEnd); } catch (e) {}
+          }
+        }
+      }
 
       // Render 3-Tier Cumulative Liquidity Pyramid (Right 30%)
       document.getElementById('pyramidPoolBadge').textContent = `Dư tháng: ${formatVND(metrics.surplus)}`;
@@ -2153,10 +2177,10 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function renderMonthSelect() {
@@ -2213,6 +2237,21 @@
       renderAll();
     }
 
+    function updateCategoryName(cIdx, value) {
+      const m = getActiveMonthObj();
+      const trimmed = String(value || '').trim();
+      m.expenseCategories[cIdx].name = trimmed || 'Danh mục chi mới';
+      saveData();
+      renderAll();
+    }
+
+    function updateCategoryColor(cIdx, colorHex) {
+      const m = getActiveMonthObj();
+      m.expenseCategories[cIdx].color = colorHex || '#254EDB';
+      saveData();
+      renderAll();
+    }
+
     function updateExpenseItem(cIdx, iIdx, field, value, liveOnly = false) {
       const m = getActiveMonthObj();
       const val = field === 'amount' ? (Number(value) || 0) : value;
@@ -2245,8 +2284,9 @@
 
     function addExpenseCategory() {
       const m = getActiveMonthObj();
+      const newCatId = 'cat_' + Date.now();
       m.expenseCategories.push({
-        id: 'cat_' + Date.now(),
+        id: newCatId,
         name: 'Danh mục chi mới',
         color: '#254EDB',
         open: true,
@@ -2256,6 +2296,12 @@
       });
       saveData();
       renderAll();
+
+      const nameInput = document.getElementById(`cat_name_input_${newCatId}`);
+      if (nameInput) {
+        nameInput.focus();
+        nameInput.select();
+      }
     }
 
     function deleteExpenseCategory(cIdx) {
