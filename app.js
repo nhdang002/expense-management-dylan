@@ -5,7 +5,7 @@
  */
 const APP_CONFIG = {
   GOOGLE_CLIENT_ID: "473970938030-01bgjmdirir7n1nvqcv7c0jnds8c24p3.apps.googleusercontent.com",
-  GAS_WEBAPP_URL: "https://script.google.com/macros/s/AKfycbz3UJFG8-r3ojdP5XP2dnOdrVzG02u0Wu7X2rV7Sp_bBSWLvTJLdeeC8VyYSPSia4p6/exec"
+  GAS_WEBAPP_URL: "https://script.google.com/macros/s/AKfycbygu4ILxtETxe_qs0jh4_iw5M8QwNmVCwkjMl-IFIFx5x3y_QzWZ_R7FsWqTCul6WMk/exec"
 };
 
 const SESSION_USER_KEY = 'fin_google_user_session_v1';
@@ -34,6 +34,18 @@ function decodeJwtPayload(token) {
       .join('')
   );
   return JSON.parse(jsonPayload);
+}
+
+function isTokenExpired(token) {
+  try {
+    if (!token) return true;
+    const payload = decodeJwtPayload(token);
+    if (!payload.exp) return false;
+    // Trừ hao 60 giây trước khi hết hạn thực tế
+    return (payload.exp * 1000 - 60000) < Date.now();
+  } catch (e) {
+    return true;
+  }
 }
 
 function initGoogleSignIn() {
@@ -124,7 +136,7 @@ async function enterAuthenticatedApp() {
   await syncWithAdminDrive('login_and_load');
 }
 
-function logoutUser() {
+function logoutUser(reasonMsg) {
   sessionStorage.removeItem(SESSION_USER_KEY);
   currentUser = null;
   isCurrentUserAdmin = false;
@@ -136,7 +148,14 @@ function logoutUser() {
 
   document.getElementById('appShell').style.display = 'none';
   document.getElementById('loginScreen').style.display = 'flex';
-  showToast('Đã đăng xuất tài khoản.');
+
+  const errEl = document.getElementById('loginErrorMsg');
+  if (errEl && reasonMsg) {
+    errEl.textContent = reasonMsg;
+    errEl.style.display = 'block';
+  } else {
+    showToast('Đã đăng xuất tài khoản.');
+  }
 }
 
 // =========================================================================
@@ -162,6 +181,13 @@ async function syncWithAdminDrive(actionType) {
     return;
   }
 
+  // Kiểm tra hạn sử dụng Google ID Token (60 phút)
+  if (isTokenExpired(currentUser.idToken)) {
+    setSyncStatus('', 'Lưu ngoại tuyến • Phiên đăng nhập Google đã hết hạn (60 phút)');
+    showToast('Phiên Google đã hết hạn sau 60 phút. Hãy đăng xuất và đăng nhập lại để đồng bộ Drive.');
+    return;
+  }
+
   setSyncStatus('syncing', actionType === 'login_and_load' ? 'Đang tải dữ liệu tài khoản...' : 'Đang lưu dữ liệu...');
 
   try {
@@ -183,7 +209,14 @@ async function syncWithAdminDrive(actionType) {
       body: JSON.stringify(bodyPayload)
     });
 
-    const result = await res.json();
+    const rawText = await res.text();
+    let result;
+    try {
+      result = JSON.parse(rawText);
+    } catch (parseErr) {
+      throw new Error('Apps Script chưa bật quyền truy cập "Anyone" hoặc chưa chạy hàm cấp quyền Drive.');
+    }
+
     if (!result.success) {
       throw new Error(result.error || 'Lỗi đồng bộ dữ liệu hệ thống');
     }
@@ -205,9 +238,9 @@ async function syncWithAdminDrive(actionType) {
     }
 
     const timeStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-    setSyncStatus('connected', `Đã lưu tự động lúc ${timeStr}`);
+    setSyncStatus('connected', `Đã lưu tự động lên Drive lúc ${timeStr}`);
   } catch (err) {
-    setSyncStatus('', 'Lưu ngoại tuyến (Đang chờ kết nối máy chủ)');
+    setSyncStatus('', `Lưu ngoại tuyến (${err.message})`);
     console.warn('Sync warning:', err.message);
   }
 }
@@ -254,10 +287,6 @@ function getDefaultData() {
   };
 }
 
-/**
- * Tự động chuyển đổi dữ liệu cũ trên Drive / localStorage sang cấu trúc mới
- * Đảm bảo không bao giờ bị mất dữ liệu chi tiêu hoặc lỗi trắng mục chi tiêu
- */
 function normalizeAppData(raw) {
   if (!raw || typeof raw !== 'object' || !raw.months || Object.keys(raw.months).length === 0) {
     return getDefaultData();
@@ -439,7 +468,6 @@ function renderAll() {
   const m = getActiveMonthObj();
   const metrics = computeMonthMetrics(appData.currentMonth);
 
-  // KPI Cards
   document.getElementById('kpiTotalIncome').textContent = formatVND(metrics.totalIncome);
   document.getElementById('kpiFixedRatio').textContent = `Cố định: ${metrics.fixedRatio.toFixed(0)}%`;
   document.getElementById('kpiIncomeBreakdown').textContent =
@@ -463,7 +491,6 @@ function renderAll() {
   badgeEl.textContent = `Dư từ lương cứng: ${fixedSurplus >= 0 ? '+' : ''}${formatVND(fixedSurplus)}`;
   badgeEl.className = fixedSurplus >= 0 ? 'badge badge-green' : 'badge badge-red';
 
-  // Danh sách Thu nhập
   const incList = document.getElementById('incomeList');
   incList.innerHTML = '';
   m.incomes.forEach((inc, idx) => {
@@ -481,10 +508,8 @@ function renderAll() {
     incList.appendChild(row);
   });
 
-  // Render Chi tiêu (Ngân sách danh mục + Nhật ký giao dịch chi tiêu)
   renderExpensesSection();
 
-  // Tháp thanh khoản 3 tầng
   document.getElementById('pyramidPoolBadge').textContent = `Nguồn phân bổ: ${formatVND(metrics.surplus)}`;
   document.getElementById('t1PctLabel').textContent = `${metrics.alloc.longTerm}%`;
   document.getElementById('t2PctLabel').textContent = `${metrics.alloc.shortTerm}%`;
@@ -517,7 +542,6 @@ function renderAll() {
 function renderExpensesSection() {
   const m = getActiveMonthObj();
 
-  // 1. Cập nhật ngày mặc định cho ô nhập chi tiêu khớp với tháng đang chọn
   const dateInput = document.getElementById('expDateInput');
   if (dateInput && (!dateInput.value || !dateInput.value.startsWith(appData.currentMonth))) {
     const today = new Date();
@@ -525,7 +549,6 @@ function renderExpensesSection() {
     dateInput.value = todayStr.startsWith(appData.currentMonth) ? todayStr : `${appData.currentMonth}-01`;
   }
 
-  // 2. Đổ danh sách danh mục vào dropdown thêm khoản chi & dropdown lọc
   const catSelect = document.getElementById('expCategorySelect');
   const filterSelect = document.getElementById('expenseFilterCategory');
   const prevCat = catSelect.value;
@@ -542,7 +565,6 @@ function renderExpensesSection() {
     m.budgetCategories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
   filterSelect.value = (prevFilter === 'ALL' || m.budgetCategories.some(c => c.id === prevFilter)) ? prevFilter : 'ALL';
 
-  // 3. Render thanh tiến độ ngân sách theo từng danh mục
   const budgetGrid = document.getElementById('budgetSummaryGrid');
   budgetGrid.innerHTML = m.budgetCategories.map(cat => {
     const spent = m.expenses
@@ -573,7 +595,6 @@ function renderExpensesSection() {
     `;
   }).join('');
 
-  // 4. Lọc & Render bảng chi tiết từng khoản chi tiêu
   const selectedCatFilter = filterSelect.value;
   const keyword = (document.getElementById('expenseSearchInput').value || '').trim().toLowerCase();
 
@@ -1078,7 +1099,6 @@ function executeExcelExport() {
     ];
     XLSX.utils.book_append_sheet(wb, wsYear, `TongHop_Nam_${selectedExcelYear}`);
 
-    // Sheet cơ cấu danh mục chi tiêu cả năm
     const catMap = {};
     monthKeys.forEach(k => {
       const m = appData.months[k];
@@ -1408,7 +1428,11 @@ window.addEventListener('DOMContentLoaded', () => {
     try {
       currentUser = JSON.parse(savedSession);
       if (currentUser?.email) {
-        enterAuthenticatedApp();
+        if (isTokenExpired(currentUser.idToken)) {
+          logoutUser('Phiên đăng nhập Google đã hết hạn sau 60 phút. Vui lòng đăng nhập lại.');
+        } else {
+          enterAuthenticatedApp();
+        }
       }
     } catch (e) {
       sessionStorage.removeItem(SESSION_USER_KEY);
