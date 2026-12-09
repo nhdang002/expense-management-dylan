@@ -239,7 +239,7 @@ async function syncWithAdminDrive(actionType) {
     }
 
     const timeStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-    setSyncStatus('connected', `Đã được đồng bộ ${timeStr}`);
+    setSyncStatus('connected', `Đã được lưu - ${timeStr}`);
   } catch (err) {
     setSyncStatus('', `Lưu ngoại tuyến (${err.message})`);
     console.warn('Sync warning:', err.message);
