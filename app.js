@@ -8,7 +8,7 @@ const APP_CONFIG = {
   GOOGLE_CLIENT_ID: "473970938030-01bgjmdirir7n1nvqcv7c0jnds8c24p3.apps.googleusercontent.com",
 
   // 2. URL Web App sau khi deploy file Code.gs trên Google Apps Script của Admin
-  GAS_WEBAPP_URL: "https://script.google.com/macros/s/YOUR_DEPLOYED_SCRIPT_ID/exec"
+  GAS_WEBAPP_URL: "https://script.google.com/macros/s/AKfycbygu4ILxtETxe_qs0jh4_iw5M8QwNmVCwkjMl-IFIFx5x3y_QzWZ_R7FsWqTCul6WMk/exec"
 };
 
 const SESSION_USER_KEY = 'fin_google_user_session_v1';
@@ -111,24 +111,19 @@ function updateAdminUIState() {
 }
 
 async function enterAuthenticatedApp() {
-  // Ẩn màn hình login, hiển thị giao diện chính
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('appShell').style.display = 'block';
 
-  // Cập nhật thông tin người dùng trên thanh Topbar
   document.getElementById('userDisplayName').textContent = currentUser.name;
   document.getElementById('userAvatar').src =
     currentUser.picture || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.name)}&background=254EDB&color=fff`;
 
-  // Cập nhật trạng thái nút Admin (sẽ được xác nhận lại từ server sau khi sync)
   isCurrentUserAdmin = Boolean(currentUser.isAdmin);
   updateAdminUIState();
 
-  // Nạp dữ liệu cục bộ tạm thời của riêng user này trong lúc chờ đồng bộ từ Drive Admin
   appData = loadLocalUserCache(currentUser.email);
   renderAll();
 
-  // Gửi thông tin user & tải dữ liệu từ Google Drive của Admin
   await syncWithAdminDrive('login_and_load');
 }
 
@@ -197,7 +192,6 @@ async function syncWithAdminDrive(actionType) {
     }
 
     if (actionType === 'login_and_load') {
-      // Nhận quyền Admin trực tiếp từ máy chủ Google Apps Script
       isCurrentUserAdmin = Boolean(result.isAdmin);
       currentUser.isAdmin = isCurrentUserAdmin;
       sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify(currentUser));
@@ -208,7 +202,6 @@ async function syncWithAdminDrive(actionType) {
         saveLocalUserCache(currentUser.email, appData);
         renderAll();
       } else {
-        // User đăng nhập lần đầu -> đẩy dữ liệu khởi tạo lên Drive Admin
         await syncWithAdminDrive('save_data');
         return;
       }
@@ -229,7 +222,6 @@ function getDefaultData() {
   return {
     currentMonth: "2026-12",
     emergencyFundCurrent: 5000000,
-    goldPricePerChi: 8500000,
     months: {
       "2026-12": {
         label: "Tháng 12/2026",
@@ -304,7 +296,6 @@ function saveData() {
   if (!currentUser || !appData) return;
   saveLocalUserCache(currentUser.email, appData);
 
-  // Tự động đẩy dữ liệu lên Google Drive của Admin sau 1.5 giây ngừng thao tác
   clearTimeout(autoSyncTimer);
   autoSyncTimer = setTimeout(() => {
     syncWithAdminDrive('save_data');
@@ -370,9 +361,6 @@ function computeMonthMetrics(monthKey) {
   const shortTermAmt = Math.round(surplus * (alloc.shortTerm / 100));
   const emergencyAmt = Math.max(0, surplus - longTermAmt - shortTermAmt);
 
-  const goldPrice = Number(appData.goldPricePerChi) || 8500000;
-  const goldChiMonthly = goldPrice > 0 ? longTermAmt / goldPrice : 0;
-
   const emergencyCurrent = Number(appData.emergencyFundCurrent) || 0;
   const emergencyMonths = totalExpense > 0 ? emergencyCurrent / totalExpense : 0;
 
@@ -393,7 +381,6 @@ function computeMonthMetrics(monthKey) {
     longTermAmt,
     shortTermAmt,
     emergencyAmt,
-    goldChiMonthly,
     emergencyMonths
   };
 }
@@ -418,8 +405,9 @@ function renderAll() {
   document.getElementById('kpiNetSurplus').textContent = formatVND(metrics.netBalance);
   document.getElementById('kpiSavingsRate').textContent = `${metrics.savingsRate.toFixed(1)}%`;
 
-  document.getElementById('kpiGoldMonthly').textContent = `${metrics.goldChiMonthly.toFixed(2)} chỉ/tháng`;
-  document.getElementById('kpiGoldYearly').textContent = `~${(metrics.goldChiMonthly * 12).toFixed(2)} chỉ vàng 9999 / năm`;
+  document.getElementById('kpiLongTermYearly').textContent = `${formatVND(metrics.longTermAmt * 12)}/năm`;
+  document.getElementById('kpiEmergencyMeta').textContent =
+    `Quỹ dự phòng hiện có: ${formatVND(appData.emergencyFundCurrent)}`;
   document.getElementById('kpiEmergencyMonths').textContent = `${metrics.emergencyMonths.toFixed(1)} tháng đệm`;
 
   const fixedSurplus = metrics.fixedIncome - metrics.totalExpense;
@@ -507,8 +495,8 @@ function renderAll() {
   document.getElementById('t3PctLabel').textContent = `${metrics.alloc.emergency}%`;
 
   document.getElementById('t1AmountLabel').textContent = formatVND(metrics.longTermAmt);
-  document.getElementById('t1GoldSub').textContent =
-    `≈ ${metrics.goldChiMonthly.toFixed(2)} chỉ vàng/tháng • Thanh khoản thấp, tích sản dài hạn`;
+  document.getElementById('t1Sub').textContent =
+    `Tích lũy ${formatVND(metrics.longTermAmt * 12)}/năm • Thanh khoản thấp, tăng trưởng dài hạn`;
 
   document.getElementById('t2AmountLabel').textContent = formatVND(metrics.shortTermAmt);
   document.getElementById('t2Sub').textContent =
@@ -525,7 +513,6 @@ function renderAll() {
   document.getElementById('sliderT2Val').textContent = `${metrics.alloc.shortTerm}%`;
   document.getElementById('sliderT3Val').textContent = `${metrics.alloc.emergency}%`;
 
-  document.getElementById('goldPriceInput').value = appData.goldPricePerChi || 8500000;
   document.getElementById('emergencyFundInput').value = appData.emergencyFundCurrent || 0;
 
   refreshDiagnosticsAndPrompt();
@@ -799,13 +786,12 @@ function updateExcelPreview() {
     const monthKeys = Object.keys(appData.months)
       .filter(k => k.startsWith(selectedExcelYear + '-'))
       .sort();
-    let sumInc = 0, sumExp = 0, sumSur = 0, sumGold = 0;
+    let sumInc = 0, sumExp = 0, sumSur = 0;
     monthKeys.forEach(k => {
       const met = computeMonthMetrics(k);
       sumInc += met.totalIncome;
       sumExp += met.totalExpense;
       sumSur += met.netBalance;
-      sumGold += met.goldChiMonthly;
     });
     const fileName = `BaoCao_ThuChi_Nam_${selectedExcelYear}.xlsx`;
     box.innerHTML = `
@@ -813,7 +799,7 @@ function updateExcelPreview() {
       <div style="margin-top:4px; color:var(--text-secondary);">
         Phạm vi: <strong>Năm ${selectedExcelYear} (${monthKeys.length} tháng)</strong> •
         Tổng thu: <strong>${formatVND(sumInc)}</strong> • Tổng chi: <strong>${formatVND(sumExp)}</strong> •
-        Tích lũy: <strong style="color:var(--accent-emerald);">${formatVND(sumSur)}</strong> (~${sumGold.toFixed(2)} chỉ vàng)
+        Tích lũy: <strong style="color:var(--accent-emerald);">${formatVND(sumSur)}</strong>
       </div>
     `;
   }
@@ -824,7 +810,7 @@ function buildSingleMonthDetailRows(monthKey) {
   const met = computeMonthMetrics(monthKey);
   const rows = [
     ['BÁO CÁO THU CHI & THÁP THANH KHOẢN - ' + met.label.toUpperCase()],
-    ['Người dùng:', currentUser?.name || '', 'Email:', currentUser?.email || '', 'Giá vàng (₫/chỉ):', appData.goldPricePerChi],
+    ['Người dùng:', currentUser?.name || '', 'Email:', currentUser?.email || '', 'Ngày xuất:', new Date().toLocaleDateString('vi-VN')],
     [],
     ['1. TỔNG HỢP CHỈ SỐ TÀI CHÍNH (KPI)', 'Giá trị (VNĐ)', 'Tỷ lệ / Ghi chú'],
     ['Tổng thu nhập thực nhận', met.totalIncome, `Cố định ${met.fixedRatio.toFixed(1)}% / Biến động ${(100 - met.fixedRatio).toFixed(1)}%`],
@@ -837,8 +823,8 @@ function buildSingleMonthDetailRows(monthKey) {
 
   if (document.getElementById('optIncludePyramid').checked) {
     rows.push(
-      ['2. PHÂN BỔ THÁP TÀI SẢN THANH KHOẢN 3 TẦNG', 'Tỷ trọng (%)', 'Số tiền phân bổ (VNĐ)', 'Quy đổi / Mục tiêu'],
-      ['Tầng 1: Tài sản dài hạn & Vàng nhẫn 9999', met.alloc.longTerm / 100, met.longTermAmt, `${met.goldChiMonthly.toFixed(3)} chỉ vàng 9999`],
+      ['2. PHÂN BỔ THÁP TÀI SẢN THANH KHOẢN 3 TẦNG', 'Tỷ trọng (%)', 'Số tiền phân bổ (VNĐ)', 'Mục tiêu & Ghi chú'],
+      ['Tầng 1: Tích lũy đầu tư dài hạn', met.alloc.longTerm / 100, met.longTermAmt, `Tích lũy ~${formatVND(met.longTermAmt * 12)}/năm`],
       ['Tầng 2: Tiết kiệm ngắn hạn (1–6 tháng)', met.alloc.shortTerm / 100, met.shortTermAmt, 'Sổ tiết kiệm linh hoạt'],
       ['Tầng 3: Dự phòng khẩn cấp (Tiền mặt 24/7)', met.alloc.emergency / 100, met.emergencyAmt, `Quỹ hiện có: ${formatVND(appData.emergencyFundCurrent)} (${met.emergencyMonths.toFixed(1)} tháng chi)`],
       []
@@ -894,16 +880,16 @@ function executeExcelExport() {
 
     const annualRows = [
       [`BÁO CÁO TỔNG HỢP THU CHI & TÍCH SẢN NĂM ${selectedExcelYear}`],
-      ['Người dùng:', currentUser?.name || '', 'Email:', currentUser?.email || '', 'Giá vàng (₫/chỉ):', appData.goldPricePerChi],
+      ['Người dùng:', currentUser?.name || '', 'Email:', currentUser?.email || '', 'Ngày xuất:', new Date().toLocaleDateString('vi-VN')],
       [],
       [
         'Kỳ / Tháng', 'Thu Cố Định (VNĐ)', 'Thu Biến Động (VNĐ)', 'Tổng Thu Nhập (VNĐ)',
         'Tổng Chi Tiêu (VNĐ)', 'Tích Lũy Ròng (VNĐ)', 'Tỷ Lệ Tiết Kiệm (%)',
-        'Tầng 1: Dài Hạn/Vàng (VNĐ)', 'Quy Đổi Vàng (Chỉ)', 'Tầng 2: Ngắn Hạn (VNĐ)', 'Tầng 3: Dự Phòng (VNĐ)'
+        'Tầng 1: Đầu Tư Dài Hạn (VNĐ)', 'Tầng 2: Ngắn Hạn (VNĐ)', 'Tầng 3: Dự Phòng (VNĐ)'
       ]
     ];
 
-    let totFixed = 0, totVar = 0, totInc = 0, totExp = 0, totSur = 0, totT1 = 0, totGold = 0, totT2 = 0, totT3 = 0;
+    let totFixed = 0, totVar = 0, totInc = 0, totExp = 0, totSur = 0, totT1 = 0, totT2 = 0, totT3 = 0;
 
     monthKeys.forEach(k => {
       const met = computeMonthMetrics(k);
@@ -913,29 +899,53 @@ function executeExcelExport() {
       totExp += met.totalExpense;
       totSur += met.netBalance;
       totT1 += met.longTermAmt;
-      totGold += met.goldChiMonthly;
       totT2 += met.shortTermAmt;
       totT3 += met.emergencyAmt;
 
       annualRows.push([
         met.label, met.fixedIncome, met.variableIncome, met.totalIncome, met.totalExpense,
         met.netBalance, Number((met.savingsRate / 100).toFixed(4)),
-        met.longTermAmt, Number(met.goldChiMonthly.toFixed(3)), met.shortTermAmt, met.emergencyAmt
+        met.longTermAmt, met.shortTermAmt, met.emergencyAmt
       ]);
     });
 
     annualRows.push([
       `TỔNG CỘNG NĂM ${selectedExcelYear}`, totFixed, totVar, totInc, totExp, totSur,
       totInc > 0 ? Number((totSur / totInc).toFixed(4)) : 0,
-      totT1, Number(totGold.toFixed(3)), totT2, totT3
+      totT1, totT2, totT3
     ]);
 
     const wsYear = XLSX.utils.aoa_to_sheet(annualRows);
     wsYear['!cols'] = [
       { wch: 22 }, { wch: 18 }, { wch: 18 }, { wch: 20 }, { wch: 20 },
-      { wch: 20 }, { wch: 18 }, { wch: 22 }, { wch: 16 }, { wch: 20 }, { wch: 20 }
+      { wch: 20 }, { wch: 18 }, { wch: 24 }, { wch: 20 }, { wch: 20 }
     ];
     XLSX.utils.book_append_sheet(wb, wsYear, `TongHop_Nam_${selectedExcelYear}`);
+
+    // Sheet cơ cấu danh mục chi tiêu cả năm
+    const catMap = {};
+    monthKeys.forEach(k => {
+      appData.months[k].expenseCategories.forEach(cat => {
+        const sumCat = cat.items.reduce((s, it) => s + (Number(it.amount) || 0), 0);
+        catMap[cat.name] = (catMap[cat.name] || 0) + sumCat;
+      });
+    });
+    const catRows = [
+      [`CƠ CẤU CHI TIÊU THEO DANH MỤC NĂM ${selectedExcelYear}`],
+      [],
+      ['Danh mục chi tiêu', 'Tổng chi cả năm (VNĐ)', 'Trung bình / tháng (VNĐ)', 'Tỷ trọng tổng chi (%)']
+    ];
+    Object.entries(catMap).forEach(([cName, cVal]) => {
+      catRows.push([
+        cName,
+        cVal,
+        monthKeys.length > 0 ? Math.round(cVal / monthKeys.length) : 0,
+        totExp > 0 ? Number((cVal / totExp).toFixed(4)) : 0
+      ]);
+    });
+    const wsCat = XLSX.utils.aoa_to_sheet(catRows);
+    wsCat['!cols'] = [{ wch: 32 }, { wch: 22 }, { wch: 22 }, { wch: 20 }];
+    XLSX.utils.book_append_sheet(wb, wsCat, `DanhMuc_Nam_${selectedExcelYear}`);
 
     if (document.getElementById('optSplitMonthlySheets').checked) {
       monthKeys.forEach(k => {
@@ -972,7 +982,6 @@ function togglePromptPreview() {
 
 function buildFinancialPromptForGemini() {
   const scope = document.getElementById('aiScopeSelect').value;
-  const goldPrice = Number(appData.goldPricePerChi) || 8500000;
   const emergFund = Number(appData.emergencyFundCurrent) || 0;
 
   if (scope === 'month') {
@@ -994,21 +1003,21 @@ function buildFinancialPromptForGemini() {
 ${catLines}
 
 3. TÍCH LŨY & THÁP THANH KHOẢN 3 TẦNG (Tiền dư ròng: ${formatVND(met.netBalance)} - Tỷ lệ tiết kiệm ${met.savingsRate.toFixed(1)}%):
-- Tầng 1 (Dài hạn / Vàng nhẫn 9999 - ${met.alloc.longTerm}%): ${formatVND(met.longTermAmt)}/tháng (~${met.goldChiMonthly.toFixed(2)} chỉ vàng với giá ${formatVND(goldPrice)}/chỉ).
+- Tầng 1 (Tích lũy đầu tư dài hạn - ${met.alloc.longTerm}%): ${formatVND(met.longTermAmt)}/tháng (~${formatVND(met.longTermAmt * 12)}/năm).
 - Tầng 2 (Tiết kiệm ngắn hạn 1-6 tháng - ${met.alloc.shortTerm}%): ${formatVND(met.shortTermAmt)}/tháng.
 - Tầng 3 (Dự phòng khẩn cấp 24/7 - ${met.alloc.emergency}%): ${formatVND(met.emergencyAmt)}/tháng. Quỹ dự phòng hiện có: ${formatVND(emergFund)} (${met.emergencyMonths.toFixed(1)} tháng chi tiêu).
 
 Hãy trình bày ngắn gọn, rõ ràng theo 4 phần:
 1. Chấm điểm sức khỏe tài chính (thang 10) & Đánh giá cấu trúc dòng tiền.
 2. Điểm mạnh & Điểm nghẽn cần lưu ý trong các khoản chi.
-3. Đánh giá lộ trình đạt quỹ dự phòng an toàn (3-6 tháng chi tiêu) & chiến lược gom vàng/tiết kiệm.
+3. Đánh giá lộ trình đạt quỹ dự phòng an toàn (3-6 tháng chi tiêu) & chiến lược phân bổ tích lũy.
 4. 3 hành động cụ thể nên áp dụng ngay tháng tới.`;
   } else {
     const yr = appData.currentMonth.split('-')[0];
     const keys = Object.keys(appData.months).filter(k => k.startsWith(yr + '-')).sort();
     const lines = keys.map(k => {
       const met = computeMonthMetrics(k);
-      return `- ${met.label}: Thu ${formatVND(met.totalIncome)} | Chi ${formatVND(met.totalExpense)} | Dư ${formatVND(met.netBalance)} (${met.savingsRate.toFixed(1)}%) | Vàng ~${met.goldChiMonthly.toFixed(2)} chỉ`;
+      return `- ${met.label}: Thu ${formatVND(met.totalIncome)} | Chi ${formatVND(met.totalExpense)} | Dư ${formatVND(met.netBalance)} (${met.savingsRate.toFixed(1)}%)`;
     }).join('\n');
 
     return `Bạn là chuyên gia tài chính cá nhân tại Việt Nam. Hãy phân tích xu hướng dữ liệu thu chi và tích sản năm ${yr} (${keys.length} tháng dữ liệu):
@@ -1018,7 +1027,6 @@ ${lines}
 
 THÔNG SỐ TÀI SẢN HIỆN TẠI:
 - Quỹ dự phòng khẩn cấp hiện có: ${formatVND(emergFund)}
-- Giá vàng nhẫn 9999 tham chiếu: ${formatVND(goldPrice)}/chỉ
 
 Hãy phân tích:
 1. Xu hướng biến động thu nhập, chi tiêu và tỷ lệ tiết kiệm qua các tháng.
@@ -1237,7 +1245,6 @@ function closeModal(id) {
 window.addEventListener('DOMContentLoaded', () => {
   initGoogleSignIn();
 
-  // Khôi phục phiên đăng nhập nếu người dùng vừa F5 tải lại trang
   const savedSession = sessionStorage.getItem(SESSION_USER_KEY);
   if (savedSession) {
     try {

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quản Lý Thu Chi & Tháp Thanh Khoản 2027 — Luminous Blue</title>
-  <!-- Google Identity Services (Sign In With Google) -->
+  <title>Quản Lý Thu Chi & Tháp Thanh Khoản 2027</title>
+  <!-- Google Identity Services (Google Sign-In) -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <!-- SheetJS for Real Multi-Sheet .xlsx Excel Export -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -56,88 +56,72 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ================= LOGIN SCREEN UI ================= */
+    /* Login Gate Screen */
     .login-screen {
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: radial-gradient(circle at top left, #DBEAFE 0%, #F4F6FB 45%, #E0E7FF 100%);
+      background: linear-gradient(135deg, #1E3A8A 0%, #254EDB 55%, #3B82F6 100%);
     }
 
     .login-card {
-      width: 100%;
-      max-width: 440px;
       background: #FFFFFF;
-      border: 1px solid var(--border);
       border-radius: 20px;
-      box-shadow: var(--shadow-lg);
-      overflow: hidden;
+      padding: 36px 32px;
+      max-width: 440px;
+      width: 100%;
       text-align: center;
-    }
-
-    .login-hero {
-      background: linear-gradient(135deg, #1E3A8A 0%, #254EDB 65%, #3B82F6 100%);
-      color: #FFFFFF;
-      padding: 32px 28px 28px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255, 255, 255, 0.2);
     }
 
     .login-logo {
-      width: 58px;
-      height: 58px;
-      margin: 0 auto 14px;
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 16px;
       border-radius: 16px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: var(--primary-soft);
+      color: var(--primary);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 28px;
+      border: 1px solid var(--primary-border);
     }
 
-    .login-hero h1 {
-      font-size: 20px;
+    .login-card h1 {
+      font-size: 21px;
       font-weight: 800;
-      letter-spacing: -0.01em;
+      color: var(--text-main);
+      margin-bottom: 8px;
     }
 
-    .login-hero p {
-      font-size: 13px;
-      color: rgba(255, 255, 255, 0.88);
-      margin-top: 6px;
-    }
-
-    .login-body {
-      padding: 28px;
-    }
-
-    .login-desc {
+    .login-card p {
       font-size: 13.5px;
       color: var(--text-secondary);
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
 
     .google-btn-wrap {
       display: flex;
       justify-content: center;
-      align-items: center;
-      min-height: 46px;
       margin-bottom: 16px;
+      min-height: 44px;
     }
 
-    .login-security-note {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
+    .login-note {
       font-size: 12px;
       color: var(--text-muted);
-      text-align: left;
-      line-height: 1.5;
+      background: var(--bg-subtle);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
     }
 
     .login-error {
+      display: none;
       margin-top: 12px;
       padding: 10px 12px;
       border-radius: 10px;
@@ -145,10 +129,9 @@
       color: var(--accent-rose);
       font-size: 12.5px;
       font-weight: 600;
-      display: none;
     }
 
-    /* ================= HEADER & TOOLBAR ================= */
+    /* Header & Toolbar */
     .topbar {
       background: linear-gradient(135deg, #1E3A8A 0%, #254EDB 60%, #3B82F6 100%);
       color: #FFFFFF;
@@ -225,6 +208,36 @@
       gap: 8px;
     }
 
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .user-pill img {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #1E3A8A;
+    }
+
+    .admin-tag {
+      background: #FBBF24;
+      color: #0F172A;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
     .month-control {
       display: flex;
       align-items: center;
@@ -249,43 +262,6 @@
     .month-control select option {
       color: var(--text-main);
       background: #FFFFFF;
-    }
-
-    .user-chip {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 999px;
-      padding: 4px 10px 4px 5px;
-    }
-
-    .user-chip img {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: #FFFFFF;
-    }
-
-    .user-chip-name {
-      font-size: 12.5px;
-      font-weight: 600;
-      max-width: 130px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .admin-tag {
-      background: #FBBF24;
-      color: #1E3A8A;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 999px;
-      text-transform: uppercase;
     }
 
     .btn {
@@ -399,7 +375,7 @@
     }
     .kpi-card.kpi-expense::before { background: var(--accent-amber); }
     .kpi-card.kpi-surplus::before { background: var(--accent-emerald); }
-    .kpi-card.kpi-gold::before { background: #EAB308; }
+    .kpi-card.kpi-reserve::before { background: var(--accent-cyan); }
 
     .kpi-label {
       font-size: 12.5px;
@@ -711,12 +687,6 @@
       font-weight: 600;
     }
 
-    .asset-params-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
     .param-box {
       background: var(--bg-subtle);
       border: 1px solid var(--border);
@@ -985,16 +955,16 @@
       cursor: pointer;
     }
 
-    /* Admin Users Table */
+    /* Admin Table */
     .admin-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12.8px;
+      font-size: 12.5px;
       margin-top: 10px;
     }
     .admin-table th, .admin-table td {
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--border);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
       text-align: left;
     }
     .admin-table th {
@@ -1025,59 +995,46 @@
       opacity: 1;
       transform: translateY(0);
     }
-
-    @media print {
-      .topbar, .btn, .ai-controls-bar, .no-print { display: none !important; }
-      body { background: #FFFFFF; }
-      .container { max-width: 100%; margin: 0; padding: 0; }
-      .card, .kpi-card { box-shadow: none; break-inside: avoid; }
-    }
   </style>
 </head>
 <body>
 
-  <!-- ================= 1. MÀN HÌNH ĐĂNG NHẬP GOOGLE ================= -->
+  <!-- Màn hình Đăng nhập Google -->
   <section class="login-screen" id="loginScreen">
     <div class="login-card">
-      <div class="login-hero">
-        <div class="login-logo">💎</div>
-        <h1>Quản Lý Thu Chi & Tháp Thanh Khoản</h1>
-        <p>Hệ thống hoạch định dòng tiền & tích sản cá nhân 2027</p>
+      <div class="login-logo">💎</div>
+      <h1>Quản Lý Thu Chi &amp; Tháp Thanh Khoản</h1>
+      <p>Đăng nhập bằng tài khoản Google cá nhân để mở không gian quản lý thu chi và đồng bộ dữ liệu tự động.</p>
+      <div class="google-btn-wrap" id="googleSignInBtnContainer"></div>
+      <div class="login-note">
+        🔒 Ứng dụng chỉ xác thực Email và Tên hiển thị qua Google Sign-In, không yêu cầu quyền truy cập Google Drive cá nhân của bạn.
       </div>
-      <div class="login-body">
-        <p class="login-desc">
-          Vui lòng đăng nhập bằng <strong>Tài khoản Google</strong> để truy cập không gian quản lý thu chi cá nhân của bạn.
-        </p>
-
-        <!-- Nút đăng nhập Google chính thức -->
-        <div class="google-btn-wrap" id="googleSignInBtnContainer"></div>
-
-        <div class="login-error" id="loginErrorMsg"></div>
-
-        <div class="login-security-note">
-          🔒 <strong>Bảo mật & Riêng tư:</strong> Mỗi tài khoản có không gian dữ liệu độc lập và được lưu trữ an toàn trên hệ thống quản trị. Bạn không cần cấp quyền truy cập Google Drive cá nhân của mình.
-        </div>
-      </div>
+      <div class="login-error" id="loginErrorMsg"></div>
     </div>
   </section>
 
-  <!-- ================= 2. GIAO DIỆN ỨNG DỤNG CHÍNH (SAU KHI LOGIN) ================= -->
-  <div id="appShell" style="display: none;">
-    <!-- Top Navigation Bar -->
+  <!-- Giao diện chính sau khi đăng nhập -->
+  <div id="appShell" style="display:none;">
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand">
           <div class="brand-icon">💎</div>
           <div>
-            <h1>Quản Lý Thu Chi & Tháp Thanh Khoản 2027</h1>
+            <h1>Quản Lý Thu Chi &amp; Tháp Thanh Khoản 2027</h1>
             <div class="brand-sub">
-              <span class="status-dot connected" id="syncDot"></span>
-              <span id="syncStatusText">Đã đồng bộ dữ liệu</span>
+              <span class="status-dot" id="syncDot"></span>
+              <span id="syncStatusText">Đang kết nối dữ liệu...</span>
             </div>
           </div>
         </div>
 
         <div class="toolbar-actions">
+          <div class="user-pill">
+            <img id="userAvatar" src="" alt="Avatar" />
+            <span id="userDisplayName">Người dùng</span>
+            <span class="admin-tag" id="userRoleBadge" style="display:none;">Admin</span>
+          </div>
+
           <div class="month-control">
             <span style="font-size:13px;">📅</span>
             <select id="monthSelect" onchange="switchMonth(this.value)"></select>
@@ -1092,18 +1049,13 @@
             ✨ Gemini AI Phân tích
           </button>
 
-          <!-- Nút chỉ hiển thị khi tài khoản đăng nhập là Admin -->
-          <button class="btn btn-white" id="adminPanelBtn" style="display:none;" onclick="openAdminModal()">
-            👑 Quản lý Drive Admin
+          <button class="btn btn-white" id="adminPanelBtn" onclick="openAdminModal()" style="display:none;">
+            🛡️ Quản lý Drive Admin
           </button>
 
-          <!-- Thông tin tài khoản đang đăng nhập & Đăng xuất -->
-          <div class="user-chip">
-            <img id="userAvatar" src="" alt="Avatar" />
-            <span class="user-chip-name" id="userDisplayName">Người dùng</span>
-            <span class="admin-tag" id="userRoleBadge" style="display:none;">Admin</span>
-            <button class="btn btn-glass btn-sm" onclick="logoutUser()" title="Đăng xuất">Thoát</button>
-          </div>
+          <button class="btn btn-glass" onclick="logoutUser()">
+            Đăng xuất
+          </button>
         </div>
       </div>
     </header>
@@ -1138,13 +1090,13 @@
           <div class="kpi-meta">Phân bổ trực tiếp vào 3 tầng thanh khoản</div>
         </div>
 
-        <div class="kpi-card kpi-gold">
+        <div class="kpi-card kpi-reserve">
           <div class="kpi-label">
-            <span>Sức Mua Vàng & Dự Phòng</span>
+            <span>Dự Phòng &amp; Tích Sản Dài Hạn</span>
             <span class="badge badge-blue" id="kpiEmergencyMonths">0.6 tháng đệm</span>
           </div>
-          <div class="kpi-value" id="kpiGoldMonthly">0.19 chỉ/tháng</div>
-          <div class="kpi-meta" id="kpiGoldYearly">~2.22 chỉ vàng 9999 / năm</div>
+          <div class="kpi-value" id="kpiLongTermYearly">18.900.000 ₫/năm</div>
+          <div class="kpi-meta" id="kpiEmergencyMeta">Quỹ dự phòng hiện có: 5.000.000 ₫</div>
         </div>
       </section>
 
@@ -1160,7 +1112,7 @@
             </div>
 
             <div class="strategy-banner">
-              <span>🎯 <strong>Nguyên tắc neo dòng tiền:</strong> Khóa chi phí sinh hoạt dưới mức thu cố định, dồn 100% phần dư & hoa hồng vào tài sản.</span>
+              <span>🎯 <strong>Nguyên tắc neo dòng tiền:</strong> Khóa chi phí sinh hoạt dưới mức thu cố định, dồn 100% phần dư &amp; hoa hồng vào tài sản.</span>
               <span class="badge badge-blue" id="fixedSurplusBadge">Dư từ lương cứng: +2.500.000 ₫</span>
             </div>
 
@@ -1170,7 +1122,7 @@
           <!-- Expense Categories Card -->
           <div class="card">
             <div class="card-header">
-              <div class="card-title">🧾 Chi Tiêu Sinh Hoạt & Hạn Mức</div>
+              <div class="card-title">🧾 Chi Tiêu Sinh Hoạt &amp; Hạn Mức</div>
               <button class="btn btn-outline btn-sm" onclick="addExpenseCategory()">+ Thêm nhóm chi</button>
             </div>
 
@@ -1187,11 +1139,12 @@
               <span class="badge badge-blue" id="pyramidPoolBadge">Nguồn phân bổ: 3.500.000 ₫</span>
             </div>
 
+            <!-- Pyramid Visual -->
             <div class="pyramid-visual">
               <div class="tier-shape tier-1">
-                <div class="tier-title">Tầng 1 • Dài hạn & Vàng 9999 (<span id="t1PctLabel">45%</span>)</div>
+                <div class="tier-title">Tầng 1 • Tích lũy đầu tư dài hạn (<span id="t1PctLabel">45%</span>)</div>
                 <div class="tier-amount" id="t1AmountLabel">1.575.000 ₫</div>
-                <div class="tier-sub" id="t1GoldSub">≈ 0.19 chỉ vàng/tháng • Thanh khoản thấp, giữ giá trị</div>
+                <div class="tier-sub" id="t1Sub">Tích lũy 18.900.000 ₫/năm • Thanh khoản thấp, tăng trưởng dài hạn</div>
               </div>
               <div class="tier-shape tier-2">
                 <div class="tier-title">Tầng 2 • Tiết kiệm ngắn hạn (<span id="t2PctLabel">33%</span>)</div>
@@ -1205,10 +1158,11 @@
               </div>
             </div>
 
+            <!-- Allocation Sliders -->
             <div class="alloc-controls">
               <div class="alloc-row">
                 <div class="alloc-row-head">
-                  <span>🥇 Tầng 1: Tích lũy dài hạn / Vàng nhẫn</span>
+                  <span>🏛️ Tầng 1: Tích lũy đầu tư dài hạn</span>
                   <span id="sliderT1Val">45%</span>
                 </div>
                 <input type="range" min="0" max="100" id="sliderT1" oninput="updateAllocation('longTerm', this.value)" />
@@ -1231,15 +1185,10 @@
               </div>
             </div>
 
-            <div class="asset-params-grid">
-              <div class="param-box">
-                <label>Giá vàng nhẫn 9999 tham chiếu (₫/chỉ)</label>
-                <input type="number" step="50000" id="goldPriceInput" class="money-input" onchange="updateGlobalParam('goldPricePerChi', this.value)" />
-              </div>
-              <div class="param-box">
-                <label>Quỹ dự phòng khẩn cấp hiện có (₫)</label>
-                <input type="number" step="100000" id="emergencyFundInput" class="money-input" onchange="updateGlobalParam('emergencyFundCurrent', this.value)" />
-              </div>
+            <!-- Emergency Fund Parameter -->
+            <div class="param-box">
+              <label>Quỹ dự phòng khẩn cấp hiện có (₫)</label>
+              <input type="number" step="100000" id="emergencyFundInput" class="money-input" onchange="updateGlobalParam('emergencyFundCurrent', this.value)" />
             </div>
           </div>
 
@@ -1268,7 +1217,7 @@
               </div>
 
               <div class="ai-api-row">
-                <input type="password" id="geminiApiKeyInput" placeholder="Dán Gemini API Key (AIza...) để AI phân tích trực tiếp" onchange="saveGeminiApiKey(this.value)" />
+                <input type="password" id="geminiApiKeyInput" placeholder="Dán Gemini API Key (AIza...) để AI phân tích trực tiếp tại đây" onchange="saveGeminiApiKey(this.value)" />
                 <select id="geminiModelSelect" class="input-clean">
                   <option value="gemini-2.5-flash">Gemini 2.5 Flash (Nhanh)</option>
                   <option value="gemini-2.5-pro">Gemini 2.5 Pro (Chuyên sâu)</option>
@@ -1285,8 +1234,8 @@
               <div style="color:var(--text-secondary);">
                 <strong>Sẵn sàng phân tích dữ liệu tài chính của bạn:</strong>
                 <ul style="margin-top:6px;">
-                  <li>Dán <strong>Gemini API Key</strong> vào ô phía trên và bấm <strong>✨ Phân tích bằng Gemini AI</strong> để nhận đánh giá trực tiếp.</li>
-                  <li>Hoặc bấm <strong>📋 Sao chép Prompt gửi Gemini</strong> để copy số liệu đã chuẩn hóa và dán thẳng vào khung chat Gemini.</li>
+                  <li>Nếu đã có <strong>Gemini API Key</strong>, dán mã vào ô phía trên và bấm <strong>✨ Phân tích bằng Gemini AI</strong> để nhận đánh giá chuyên sâu về dòng tiền, tỷ lệ tiết kiệm và lộ trình đạt 3–6 tháng quỹ dự phòng.</li>
+                  <li>Nếu không dùng API Key, bạn có thể bấm <strong>📋 Sao chép Prompt gửi Gemini</strong> để copy toàn bộ số liệu đã chuẩn hóa và dán thẳng vào khung chat Gemini.</li>
                 </ul>
               </div>
             </div>
@@ -1301,11 +1250,11 @@
     <div class="modal">
       <div class="modal-head">
         <h2>📊 Xuất Báo Cáo Excel (.xlsx)</h2>
-        <button class="modal-close" onclick="closeModal('excelModal')">×</button>
+        <button class="modal-close" onclick="closeModal('excelModal')">&times;</button>
       </div>
       <div class="modal-body">
         <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">
-          Chọn phạm vi thời gian bằng cách bấm trực tiếp vào thẻ <strong>Theo Tháng</strong> hoặc <strong>Theo Năm</strong>:
+          Chọn phạm vi thời gian bằng cách bấm trực tiếp vào thẻ <strong>Theo Tháng</strong> hoặc <strong>Theo Năm</strong> bên dưới:
         </p>
 
         <div class="filter-mode-tabs">
@@ -1327,15 +1276,15 @@
         <div class="checkbox-list">
           <label class="checkbox-item">
             <input type="checkbox" id="optIncludeSummary" checked onchange="updateExcelPreview()" />
-            <span>Bảng tổng quan KPI & Cơ cấu tỷ trọng thu/chi</span>
+            <span>Bảng tổng quan KPI &amp; Cơ cấu tỷ trọng thu/chi</span>
           </label>
           <label class="checkbox-item">
             <input type="checkbox" id="optIncludeDetails" checked onchange="updateExcelPreview()" />
-            <span>Chi tiết từng khoản thu nhập & chi tiêu theo danh mục</span>
+            <span>Chi tiết từng khoản thu nhập &amp; chi tiêu theo danh mục</span>
           </label>
           <label class="checkbox-item">
             <input type="checkbox" id="optIncludePyramid" checked onchange="updateExcelPreview()" />
-            <span>Phân bổ Tháp Thanh Khoản 3 tầng & Quy đổi chỉ vàng 9999</span>
+            <span>Phân bổ Tháp Thanh Khoản 3 tầng</span>
           </label>
           <label class="checkbox-item" id="optYearlySheetsRow" style="display:none;">
             <input type="checkbox" id="optSplitMonthlySheets" checked onchange="updateExcelPreview()" />
@@ -1357,14 +1306,14 @@
     <div class="modal" style="max-width:420px;">
       <div class="modal-head">
         <h2>📅 Tạo Kỳ Thu Chi Tháng Mới</h2>
-        <button class="modal-close" onclick="closeModal('newMonthModal')">×</button>
+        <button class="modal-close" onclick="closeModal('newMonthModal')">&times;</button>
       </div>
       <div class="modal-body">
         <label style="display:block; font-size:13px; font-weight:700; margin-bottom:6px;">Chọn tháng / năm:</label>
         <input type="month" id="newMonthPicker" class="input-clean" />
         <label class="checkbox-item" style="margin-top:12px;">
           <input type="checkbox" id="cloneCurrentMonthCheckbox" checked />
-          <span>Sao chép cấu trúc thu nhập, danh mục chi & tỷ lệ tháp từ tháng hiện tại</span>
+          <span>Sao chép cấu trúc thu nhập, danh mục chi &amp; tỷ lệ tháp từ tháng hiện tại</span>
         </label>
       </div>
       <div class="modal-foot">
@@ -1374,42 +1323,36 @@
     </div>
   </div>
 
-  <!-- Modal 3: Admin Drive Dashboard (CHỈ HIỂN THỊ CHO ADMIN) -->
+  <!-- Modal 3: Admin User Registry Viewer -->
   <div class="modal-backdrop" id="adminModal">
-    <div class="modal" style="max-width:720px;">
+    <div class="modal">
       <div class="modal-head">
-        <h2>👑 Quản Trị Dữ Liệu Người Dùng (Google Drive Admin)</h2>
-        <button class="modal-close" onclick="closeModal('adminModal')">×</button>
+        <h2>🛡️ Quản Trị Người Dùng &amp; Google Drive Admin</h2>
+        <button class="modal-close" onclick="closeModal('adminModal')">&times;</button>
       </div>
       <div class="modal-body">
-        <div style="background:var(--primary-soft); border:1px solid var(--primary-border); border-radius:10px; padding:12px; font-size:12.5px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div>
-            <strong>Thư mục lưu trữ riêng tư trên Drive Admin:</strong> <code>QuanLyThuChi_Users_Data</code><br/>
-            <span style="color:var(--text-secondary);">Chỉ tài khoản Admin mới có quyền xem thư mục và danh sách này.</span>
-          </div>
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-outline btn-sm" onclick="fetchAdminUsersList()">🔄 Tải lại danh sách</button>
-            <a id="adminDriveFolderLink" href="https://drive.google.com/drive/my-drive" target="_blank" class="btn btn-primary btn-sm" style="text-decoration:none;">📂 Mở Drive Admin</a>
-          </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <span style="font-size:13px; color:var(--text-secondary);">Danh sách tài khoản đã đăng nhập hệ thống:</span>
+          <a id="adminDriveFolderLink" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration:none;">
+            📂 Mở thư mục Drive Admin
+          </a>
         </div>
-
         <div style="overflow-x:auto;">
           <table class="admin-table">
             <thead>
               <tr>
-                <th>Người dùng</th>
+                <th>Họ tên</th>
                 <th>Email</th>
-                <th>Lần đăng nhập cuối</th>
+                <th>Đăng nhập gần nhất</th>
                 <th>File dữ liệu</th>
               </tr>
             </thead>
-            <tbody id="adminUsersTableBody">
-              <tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Đang tải danh sách người dùng...</td></tr>
-            </tbody>
+            <tbody id="adminUsersTableBody"></tbody>
           </table>
         </div>
       </div>
       <div class="modal-foot">
+        <button class="btn btn-outline" onclick="fetchAdminUsersList()">🔄 Làm mới</button>
         <button class="btn btn-primary" onclick="closeModal('adminModal')">Đóng</button>
       </div>
     </div>
@@ -1417,7 +1360,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- Liên kết file JavaScript chức năng riêng biệt -->
   <script src="app.js"></script>
 </body>
 </html>
