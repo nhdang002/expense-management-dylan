@@ -4,13 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quản Lý Thu Chi & Tháp Thanh Khoản 2027 — Luminous Blue</title>
-  <!-- Google Identity Services for Google Drive Sync -->
+  <!-- Google Identity Services (Sign In With Google) -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <!-- SheetJS for Real Multi-Sheet .xlsx Excel Export -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      /* 2027 Luminous Blue Trend Palette */
       --primary: #254EDB;
       --primary-hover: #1D4ED8;
       --primary-deep: #1E3A8A;
@@ -57,7 +56,99 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Header & Toolbar */
+    /* ================= LOGIN SCREEN UI ================= */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top left, #DBEAFE 0%, #F4F6FB 45%, #E0E7FF 100%);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .login-hero {
+      background: linear-gradient(135deg, #1E3A8A 0%, #254EDB 65%, #3B82F6 100%);
+      color: #FFFFFF;
+      padding: 32px 28px 28px;
+    }
+
+    .login-logo {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    .login-hero h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .login-hero p {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.88);
+      margin-top: 6px;
+    }
+
+    .login-body {
+      padding: 28px;
+    }
+
+    .login-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 22px;
+    }
+
+    .google-btn-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 46px;
+      margin-bottom: 16px;
+    }
+
+    .login-security-note {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: left;
+      line-height: 1.5;
+    }
+
+    .login-error {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--rose-soft);
+      color: var(--accent-rose);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: none;
+    }
+
+    /* ================= HEADER & TOOLBAR ================= */
     .topbar {
       background: linear-gradient(135deg, #1E3A8A 0%, #254EDB 60%, #3B82F6 100%);
       color: #FFFFFF;
@@ -69,7 +160,7 @@
     }
 
     .topbar-inner {
-      max-width: 1480px;
+      max-width: 1380px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -160,6 +251,43 @@
       background: #FFFFFF;
     }
 
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 4px 10px 4px 5px;
+    }
+
+    .user-chip img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #FFFFFF;
+    }
+
+    .user-chip-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      max-width: 130px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .admin-tag {
+      background: #FBBF24;
+      color: #1E3A8A;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
     .btn {
       display: inline-flex;
       align-items: center;
@@ -232,8 +360,8 @@
 
     /* Main Container */
     .container {
-      max-width: 1480px;
-      margin: 20px auto 48px;
+      max-width: 1380px;
+      margin: 22px auto 48px;
       padding: 0 20px;
     }
 
@@ -242,10 +370,10 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 16px;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
-    @media (max-width: 1100px) {
+    @media (max-width: 1024px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 560px) {
@@ -256,7 +384,7 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 16px 18px;
+      padding: 18px 20px;
       box-shadow: var(--shadow-sm);
       position: relative;
       overflow: hidden;
@@ -271,10 +399,10 @@
     }
     .kpi-card.kpi-expense::before { background: var(--accent-amber); }
     .kpi-card.kpi-surplus::before { background: var(--accent-emerald); }
-    .kpi-card.kpi-cumulative::before { background: var(--primary-deep); }
+    .kpi-card.kpi-gold::before { background: #EAB308; }
 
     .kpi-label {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--text-muted);
       text-transform: uppercase;
@@ -282,11 +410,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
     }
 
     .kpi-value {
-      font-size: 23px;
+      font-size: 24px;
       font-weight: 800;
       color: var(--text-main);
       margin: 6px 0 4px;
@@ -294,12 +421,11 @@
     }
 
     .kpi-meta {
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--text-secondary);
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
     }
 
     .badge {
@@ -307,7 +433,7 @@
       align-items: center;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
     }
     .badge-blue { background: var(--primary-soft); color: var(--primary); }
@@ -316,30 +442,16 @@
     .badge-red { background: var(--rose-soft); color: var(--accent-rose); }
     .badge-ai { background: var(--ai-soft); color: var(--ai-indigo); }
 
-    /* Top Full-Width Income Section + 7/3 Bottom Grid */
-    .top-income-card {
-      margin-bottom: 20px;
-    }
-
-    .income-grid-horizontal {
+    /* Two-Column Main Workspace */
+    .main-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-      gap: 10px;
-    }
-
-    @media (max-width: 520px) {
-      .income-grid-horizontal { grid-template-columns: 1fr; }
-    }
-
-    .main-grid-7-3 {
-      display: grid;
-      grid-template-columns: 7fr 3fr;
+      grid-template-columns: 1.15fr 0.85fr;
       gap: 20px;
       align-items: start;
     }
 
-    @media (max-width: 1160px) {
-      .main-grid-7-3 { grid-template-columns: 1fr; }
+    @media (max-width: 1080px) {
+      .main-grid { grid-template-columns: 1fr; }
     }
 
     .card {
@@ -355,8 +467,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 16px;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
@@ -375,10 +486,10 @@
       background: var(--primary-soft);
       border: 1px solid var(--primary-border);
       border-radius: var(--radius-md);
-      padding: 10px 14px;
+      padding: 11px 14px;
       font-size: 12.8px;
       color: var(--primary-deep);
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -387,22 +498,28 @@
     }
 
     /* Income Rows */
+    .income-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
     .income-row {
       display: grid;
-      grid-template-columns: 1.35fr 0.95fr 1.1fr auto;
-      gap: 8px;
+      grid-template-columns: 1.4fr 0.9fr 1.1fr auto;
+      gap: 10px;
       align-items: center;
       background: var(--bg-subtle);
       border: 1px solid var(--border);
-      padding: 9px 11px;
+      padding: 10px 12px;
       border-radius: var(--radius-md);
     }
 
-    @media (max-width: 500px) {
+    @media (max-width: 640px) {
       .income-row { grid-template-columns: 1fr 1fr; }
     }
 
-    input[type="text"], input[type="password"], input[type="number"], input[type="date"], input[type="month"], select.input-clean, textarea.input-clean {
+    input[type="text"], input[type="number"], input[type="password"], input[type="month"], select.input-clean, textarea.input-clean {
       width: 100%;
       padding: 7px 10px;
       border: 1px solid var(--border-strong);
@@ -419,218 +536,13 @@
       box-shadow: 0 0 0 3px rgba(37, 78, 219, 0.12);
     }
 
-    .secret-input-wrap {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
     .money-input {
       font-weight: 700;
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
 
-    /* Daily Expense Mini Bar Chart */
-    .daily-chart-box {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-      margin-bottom: 14px;
-    }
-
-    .daily-chart-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .daily-chart-title {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text-main);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .daily-chart-stats {
-      font-size: 12px;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .daily-bars-container {
-      display: flex;
-      align-items: flex-end;
-      gap: 3px;
-      height: 112px;
-      padding: 18px 4px 2px;
-      border-bottom: 1px solid var(--border-strong);
-      position: relative;
-      overflow-x: auto;
-    }
-
-    .daily-bar-col {
-      flex: 1;
-      min-width: 14px;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      cursor: pointer;
-      position: relative;
-    }
-
-    .daily-bar-fill {
-      width: 100%;
-      max-width: 18px;
-      min-height: 3px;
-      background: #CBD5E1;
-      border-radius: 4px 4px 0 0;
-      transition: height 0.22s ease, background-color 0.15s ease, transform 0.15s ease;
-    }
-
-    .daily-bar-fill.has-spend {
-      background: linear-gradient(180deg, #3B82F6 0%, #254EDB 100%);
-    }
-
-    .daily-bar-fill.peak-spend {
-      background: linear-gradient(180deg, #F59E0B 0%, #D97706 100%);
-    }
-
-    .daily-bar-col.active-day .daily-bar-fill {
-      background: linear-gradient(180deg, #10B981 0%, #059669 100%);
-      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.28);
-    }
-
-    .daily-bar-col:hover .daily-bar-fill {
-      filter: brightness(1.1);
-      transform: scaleY(1.03);
-    }
-
-    .daily-bar-tooltip {
-      position: absolute;
-      bottom: calc(100% + 4px);
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0F172A;
-      color: #FFFFFF;
-      font-size: 10.5px;
-      font-weight: 600;
-      padding: 3px 7px;
-      border-radius: 6px;
-      white-space: nowrap;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.12s ease;
-      z-index: 10;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
-    }
-
-    .daily-bar-col:hover .daily-bar-tooltip {
-      opacity: 1;
-    }
-
-    .daily-bars-xaxis {
-      display: flex;
-      gap: 3px;
-      padding: 4px 4px 0;
-      overflow-x: auto;
-    }
-
-    .daily-xaxis-tick {
-      flex: 1;
-      min-width: 14px;
-      text-align: center;
-      font-size: 10px;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .daily-xaxis-tick.has-spend-tick {
-      color: var(--primary);
-      font-weight: 700;
-    }
-
-    /* Daily Expense Tracker Form & Table */
-    .daily-form-grid {
-      display: grid;
-      grid-template-columns: 140px 1.3fr 1.2fr 140px auto;
-      gap: 8px;
-      align-items: center;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      padding: 12px;
-      border-radius: var(--radius-md);
-      margin-bottom: 14px;
-    }
-
-    @media (max-width: 860px) {
-      .daily-form-grid { grid-template-columns: 1fr 1fr; }
-    }
-
-    .daily-filter-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
-      font-size: 13px;
-    }
-
-    .daily-table-wrap {
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      overflow-x: auto;
-      max-height: 310px;
-      overflow-y: auto;
-    }
-
-    table.daily-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13.5px;
-    }
-
-    table.daily-table th {
-      background: var(--bg-subtle);
-      color: var(--text-secondary);
-      font-weight: 700;
-      text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 2;
-      font-size: 12px;
-      text-transform: uppercase;
-    }
-
-    table.daily-table td {
-      padding: 9px 12px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
-
-    table.daily-table tr:last-child td {
-      border-bottom: none;
-    }
-
-    table.daily-table tr:hover td {
-      background: #F8FAFF;
-    }
-
-    /* Expense Categories & Limits */
+    /* Expense Categories */
     .category-box {
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
@@ -655,6 +567,12 @@
       gap: 9px;
       font-weight: 700;
       font-size: 14px;
+    }
+
+    .cat-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
     }
 
     .category-body {
@@ -697,7 +615,7 @@
     .cap-label {
       font-size: 11.5px;
       color: var(--text-muted);
-      min-width: 120px;
+      min-width: 125px;
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
@@ -717,19 +635,19 @@
       transition: width 0.2s ease, background-color 0.2s ease;
     }
 
-    /* Liquidity Pyramid Section (Right 30% Column) */
+    /* Liquidity Pyramid Section */
     .pyramid-visual {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
-      margin: 8px 0 16px;
+      gap: 6px;
+      margin: 10px 0 18px;
     }
 
     .tier-shape {
       color: #FFFFFF;
       text-align: center;
-      padding: 12px 12px;
+      padding: 12px 16px;
       border-radius: 12px;
       box-shadow: var(--shadow-sm);
       transition: transform 0.15s ease;
@@ -738,11 +656,11 @@
     .tier-shape:hover { transform: scale(1.01); }
 
     .tier-1 {
-      width: 78%;
+      width: 68%;
       background: linear-gradient(135deg, #1E3A8A 0%, #254EDB 100%);
     }
     .tier-2 {
-      width: 89%;
+      width: 84%;
       background: linear-gradient(135deg, #0284C7 0%, #0EA5E9 100%);
     }
     .tier-3 {
@@ -751,79 +669,67 @@
     }
 
     .tier-title {
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
-      opacity: 0.95;
+      letter-spacing: 0.04em;
+      opacity: 0.92;
     }
 
     .tier-amount {
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 800;
       margin: 2px 0;
     }
 
-    .tier-cumulative-pill {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.2);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      margin-top: 3px;
-    }
-
     .tier-sub {
-      font-size: 11px;
+      font-size: 11.5px;
       opacity: 0.9;
-      margin-top: 3px;
     }
 
     .alloc-controls {
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 12px;
       background: var(--bg-subtle);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 12px;
-      margin-bottom: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
     }
 
     .alloc-row {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
     }
 
     .alloc-row-head {
       display: flex;
       justify-content: space-between;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
     }
 
-    .asset-params-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .asset-params-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
     }
 
     .param-box {
       background: var(--bg-subtle);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 10px 12px;
+      padding: 12px;
     }
 
     .param-box label {
       display: block;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--text-secondary);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
     /* Gemini AI Financial Analyst Card */
@@ -835,44 +741,48 @@
     .ai-header-badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       background: linear-gradient(135deg, #4F46E5 0%, #254EDB 100%);
       color: #FFFFFF;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
     }
 
-    .diagnostic-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 12px;
+    .diagnostic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .diagnostic-grid { grid-template-columns: 1fr; }
     }
 
     .diag-item {
       background: #FFFFFF;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px 11px;
+      padding: 10px 12px;
     }
 
     .diag-item-title {
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--text-muted);
-      margin-bottom: 2px;
+      margin-bottom: 3px;
     }
 
     .diag-item-val {
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 700;
       color: var(--text-main);
     }
 
     .diag-item-desc {
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--text-secondary);
       margin-top: 2px;
     }
@@ -881,36 +791,44 @@
       background: var(--ai-soft);
       border: 1px solid #C7D2FE;
       border-radius: var(--radius-md);
-      padding: 11px;
-      margin-bottom: 12px;
-      display: flex;
-      flex-direction: column;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .ai-api-row {
+      display: grid;
+      grid-template-columns: 1.4fr 0.9fr auto;
       gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 680px) {
+      .ai-api-row { grid-template-columns: 1fr; }
     }
 
     .ai-output-box {
       background: #FFFFFF;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-md);
-      padding: 14px;
-      font-size: 13px;
-      line-height: 1.6;
+      padding: 16px;
+      font-size: 13.8px;
+      line-height: 1.65;
       color: var(--text-main);
-      max-height: 400px;
+      max-height: 460px;
       overflow-y: auto;
     }
 
     .ai-output-box h3 {
-      font-size: 14px;
+      font-size: 15px;
       color: var(--primary-deep);
-      margin: 10px 0 5px;
+      margin: 12px 0 6px;
     }
     .ai-output-box h3:first-child { margin-top: 0; }
     .ai-output-box ul {
-      padding-left: 16px;
-      margin-bottom: 6px;
+      padding-left: 18px;
+      margin-bottom: 8px;
     }
-    .ai-output-box li { margin-bottom: 3px; }
+    .ai-output-box li { margin-bottom: 4px; }
 
     /* Modals */
     .modal-backdrop {
@@ -930,7 +848,7 @@
       background: #FFFFFF;
       border-radius: 16px;
       width: 100%;
-      max-width: 580px;
+      max-width: 620px;
       max-height: 90vh;
       overflow-y: auto;
       box-shadow: var(--shadow-lg);
@@ -1067,6 +985,24 @@
       cursor: pointer;
     }
 
+    /* Admin Users Table */
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+      margin-top: 10px;
+    }
+    .admin-table th, .admin-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .admin-table th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
     /* Toast Notification */
     .toast {
       position: fixed;
@@ -1100,341 +1036,306 @@
 </head>
 <body>
 
-  <!-- Top Navigation Bar -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-icon">💎</div>
+  <!-- ================= 1. MÀN HÌNH ĐĂNG NHẬP GOOGLE ================= -->
+  <section class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-hero">
+        <div class="login-logo">💎</div>
+        <h1>Quản Lý Thu Chi & Tháp Thanh Khoản</h1>
+        <p>Hệ thống hoạch định dòng tiền & tích sản cá nhân 2027</p>
+      </div>
+      <div class="login-body">
+        <p class="login-desc">
+          Vui lòng đăng nhập bằng <strong>Tài khoản Google</strong> để truy cập không gian quản lý thu chi cá nhân của bạn.
+        </p>
+
+        <!-- Nút đăng nhập Google chính thức -->
+        <div class="google-btn-wrap" id="googleSignInBtnContainer"></div>
+
+        <div class="login-error" id="loginErrorMsg"></div>
+
+        <div class="login-security-note">
+          🔒 <strong>Bảo mật & Riêng tư:</strong> Mỗi tài khoản có không gian dữ liệu độc lập và được lưu trữ an toàn trên hệ thống quản trị. Bạn không cần cấp quyền truy cập Google Drive cá nhân của mình.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 2. GIAO DIỆN ỨNG DỤNG CHÍNH (SAU KHI LOGIN) ================= -->
+  <div id="appShell" style="display: none;">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon">💎</div>
+          <div>
+            <h1>Quản Lý Thu Chi & Tháp Thanh Khoản 2027</h1>
+            <div class="brand-sub">
+              <span class="status-dot connected" id="syncDot"></span>
+              <span id="syncStatusText">Đã đồng bộ dữ liệu</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar-actions">
+          <div class="month-control">
+            <span style="font-size:13px;">📅</span>
+            <select id="monthSelect" onchange="switchMonth(this.value)"></select>
+            <button class="btn btn-glass btn-sm" onclick="openNewMonthModal()" title="Tạo tháng mới">+ Tháng</button>
+          </div>
+
+          <button class="btn btn-emerald" onclick="openExcelModal()">
+            📊 Xuất Excel
+          </button>
+
+          <button class="btn btn-ai" onclick="scrollToGeminiSection()">
+            ✨ Gemini AI Phân tích
+          </button>
+
+          <!-- Nút chỉ hiển thị khi tài khoản đăng nhập là Admin -->
+          <button class="btn btn-white" id="adminPanelBtn" style="display:none;" onclick="openAdminModal()">
+            👑 Quản lý Drive Admin
+          </button>
+
+          <!-- Thông tin tài khoản đang đăng nhập & Đăng xuất -->
+          <div class="user-chip">
+            <img id="userAvatar" src="" alt="Avatar" />
+            <span class="user-chip-name" id="userDisplayName">Người dùng</span>
+            <span class="admin-tag" id="userRoleBadge" style="display:none;">Admin</span>
+            <button class="btn btn-glass btn-sm" onclick="logoutUser()" title="Đăng xuất">Thoát</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- 4 KPI Cards -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">
+            <span>Tổng Thu Nhập Tháng</span>
+            <span class="badge badge-blue" id="kpiFixedRatio">Cố định: 92%</span>
+          </div>
+          <div class="kpi-value" id="kpiTotalIncome">12.000.000 ₫</div>
+          <div class="kpi-meta" id="kpiIncomeBreakdown">Cố định: 11.000.000 ₫ • Biến động: 1.000.000 ₫</div>
+        </div>
+
+        <div class="kpi-card kpi-expense">
+          <div class="kpi-label">
+            <span>Tổng Chi Sinh Hoạt</span>
+            <span class="badge badge-amber" id="kpiExpenseRatio">70.8% thu nhập</span>
+          </div>
+          <div class="kpi-value" id="kpiTotalExpense">8.500.000 ₫</div>
+          <div class="kpi-meta" id="kpiFixedCoverage">Chiếm 77.3% thu nhập cố định</div>
+        </div>
+
+        <div class="kpi-card kpi-surplus">
+          <div class="kpi-label">
+            <span>Tiền Tích Lũy Ròng</span>
+            <span class="badge badge-green" id="kpiSavingsRate">29.2%</span>
+          </div>
+          <div class="kpi-value" id="kpiNetSurplus">3.500.000 ₫</div>
+          <div class="kpi-meta">Phân bổ trực tiếp vào 3 tầng thanh khoản</div>
+        </div>
+
+        <div class="kpi-card kpi-gold">
+          <div class="kpi-label">
+            <span>Sức Mua Vàng & Dự Phòng</span>
+            <span class="badge badge-blue" id="kpiEmergencyMonths">0.6 tháng đệm</span>
+          </div>
+          <div class="kpi-value" id="kpiGoldMonthly">0.19 chỉ/tháng</div>
+          <div class="kpi-meta" id="kpiGoldYearly">~2.22 chỉ vàng 9999 / năm</div>
+        </div>
+      </section>
+
+      <!-- Main Two-Column Grid -->
+      <div class="main-grid">
+        <!-- Left Column: Income + Expenses -->
         <div>
-          <h1>Quản Lý Thu Chi &amp; Tháp Thanh Khoản 2027</h1>
-          <div class="brand-sub">
-            <span class="status-dot" id="driveDot"></span>
-            <span id="driveStatusText">Lưu cục bộ trên trình duyệt • Sẵn sàng đồng bộ Drive</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="toolbar-actions">
-        <div class="month-control">
-          <span style="font-size:13px;">📅</span>
-          <select id="monthSelect" onchange="switchMonth(this.value)"></select>
-          <button class="btn btn-glass btn-sm" onclick="openNewMonthModal()" title="Tạo tháng mới">+ Tháng</button>
-        </div>
-
-        <button class="btn btn-emerald" onclick="openExcelModal()">
-          📊 Xuất Excel
-        </button>
-
-        <button class="btn btn-ai" onclick="scrollToGeminiSection()">
-          ✨ Gemini AI
-        </button>
-
-        <button class="btn btn-white" onclick="openDriveModal()">
-          ☁️ Google Drive
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <!-- 4 KPI Cards -->
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">
-          <span>Tổng Thu Nhập Tháng</span>
-          <span class="badge badge-blue" id="kpiFixedRatio">Cố định: 92%</span>
-        </div>
-        <div class="kpi-value" id="kpiTotalIncome">12.000.000 ₫</div>
-        <div class="kpi-meta" id="kpiIncomeBreakdown">Cố định: 11.000.000 ₫ • Biến động: 1.000.000 ₫</div>
-      </div>
-
-      <div class="kpi-card kpi-expense">
-        <div class="kpi-label">
-          <span>Tổng Chi Sinh Hoạt</span>
-          <span class="badge badge-amber" id="kpiExpenseRatio">70.8% thu nhập</span>
-        </div>
-        <div class="kpi-value" id="kpiTotalExpense">8.500.000 ₫</div>
-        <div class="kpi-meta" id="kpiFixedCoverage">Chiếm 77.3% thu nhập cố định</div>
-      </div>
-
-      <div class="kpi-card kpi-surplus">
-        <div class="kpi-label">
-          <span>Tiền Dư Ròng Tháng Này</span>
-          <span class="badge badge-green" id="kpiSavingsRate">29.2%</span>
-        </div>
-        <div class="kpi-value" id="kpiNetSurplus">3.500.000 ₫</div>
-        <div class="kpi-meta">Phân bổ trực tiếp vào 3 tầng thanh khoản</div>
-      </div>
-
-      <div class="kpi-card kpi-cumulative">
-        <div class="kpi-label">
-          <span>Tổng Tài Sản 3 Tầng Cộng Dồn</span>
-          <span class="badge badge-blue" id="kpiCumulativeMonths">1 tháng</span>
-        </div>
-        <div class="kpi-value" id="kpiTotalWealth">8.500.000 ₫</div>
-        <div class="kpi-meta" id="kpiWealthBreakdown">Dài hạn: 1.575.000 ₫ • Ngắn hạn: 1.155.000 ₫ • Dự phòng: 5.770.000 ₫</div>
-      </div>
-    </section>
-
-    <!-- TOP SECTION: Nguồn Thu Nhập Hàng Tháng -->
-    <section class="card top-income-card">
-      <div class="card-header">
-        <div class="card-title">💰 Nguồn Thu Nhập Hàng Tháng</div>
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span class="badge badge-blue" id="fixedSurplusBadge">Dư từ lương cứng: +2.500.000 ₫</span>
-          <button class="btn btn-primary btn-sm" onclick="addIncomeItem()">+ Thêm khoản thu</button>
-        </div>
-      </div>
-
-      <div class="strategy-banner">
-        <span>🎯 <strong>Nguyên tắc neo dòng tiền:</strong> Khóa tổng chi tiêu sinh hoạt dưới mức thu nhập cố định, dồn 100% phần dư &amp; hoa hồng vào 3 tầng tích lũy cộng dồn.</span>
-      </div>
-
-      <div class="income-grid-horizontal" id="incomeList"></div>
-    </section>
-
-    <!-- BOTTOM SECTION: 7/3 Grid (Left 70%: Daily Expenses & Budgets | Right 30%: 3-Tier Pyramid & AI) -->
-    <div class="main-grid-7-3">
-      <!-- LEFT 70%: Daily Expense Tracker + Monthly Category Limits -->
-      <div>
-        <!-- Daily Expense Tracker Card -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">📝 Nhật Ký Chi Tiêu Hằng Ngày</div>
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span class="badge badge-amber" id="dailyTotalBadge">Tổng ghi chép ngày: 0 ₫</span>
-              <label class="checkbox-item" style="font-size:12px; background:var(--primary-soft); padding:4px 10px; border-radius:8px; border:1px solid var(--primary-border);">
-                <input type="checkbox" id="syncDailyToCategoryCheckbox" onchange="toggleSyncDailyToCategory(this.checked)" />
-                <span><strong>Tự cộng vào Hạn mức tháng</strong></span>
-              </label>
+          <!-- Income Card -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">💰 Nguồn Thu Nhập Hàng Tháng</div>
+              <button class="btn btn-outline btn-sm" onclick="addIncomeItem()">+ Thêm khoản thu</button>
             </div>
+
+            <div class="strategy-banner">
+              <span>🎯 <strong>Nguyên tắc neo dòng tiền:</strong> Khóa chi phí sinh hoạt dưới mức thu cố định, dồn 100% phần dư & hoa hồng vào tài sản.</span>
+              <span class="badge badge-blue" id="fixedSurplusBadge">Dư từ lương cứng: +2.500.000 ₫</span>
+            </div>
+
+            <div class="income-list" id="incomeList"></div>
           </div>
 
-          <!-- Mini Daily Spending Bar Chart -->
-          <div class="daily-chart-box">
-            <div class="daily-chart-head">
-              <div class="daily-chart-title">
-                <span>📊 Biểu Đồ Chi Tiêu Từng Ngày Trong Tháng</span>
-                <span style="font-size:11px; font-weight:500; color:var(--text-muted);">(Bấm vào cột để lọc ngày)</span>
+          <!-- Expense Categories Card -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🧾 Chi Tiêu Sinh Hoạt & Hạn Mức</div>
+              <button class="btn btn-outline btn-sm" onclick="addExpenseCategory()">+ Thêm nhóm chi</button>
+            </div>
+
+            <div id="expenseCategoriesContainer"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: 3-Tier Liquidity Pyramid + Gemini AI Analyst -->
+        <div>
+          <!-- 3-Tier Liquidity Pyramid -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🏛️ Tháp Tài Sản Thanh Khoản 3 Tầng</div>
+              <span class="badge badge-blue" id="pyramidPoolBadge">Nguồn phân bổ: 3.500.000 ₫</span>
+            </div>
+
+            <div class="pyramid-visual">
+              <div class="tier-shape tier-1">
+                <div class="tier-title">Tầng 1 • Dài hạn & Vàng 9999 (<span id="t1PctLabel">45%</span>)</div>
+                <div class="tier-amount" id="t1AmountLabel">1.575.000 ₫</div>
+                <div class="tier-sub" id="t1GoldSub">≈ 0.19 chỉ vàng/tháng • Thanh khoản thấp, giữ giá trị</div>
               </div>
-              <div class="daily-chart-stats" id="dailyChartStats">
-                <span>TB/ngày có chi: <strong>0 ₫</strong></span>
-                <span>•</span>
-                <span>Ngày cao nhất: <strong>0 ₫</strong></span>
+              <div class="tier-shape tier-2">
+                <div class="tier-title">Tầng 2 • Tiết kiệm ngắn hạn (<span id="t2PctLabel">33%</span>)</div>
+                <div class="tier-amount" id="t2AmountLabel">1.155.000 ₫</div>
+                <div class="tier-sub" id="t2Sub">Sổ 1–6 tháng • Tích lũy 13.860.000 ₫/năm</div>
+              </div>
+              <div class="tier-shape tier-3">
+                <div class="tier-title">Tầng 3 • Dự phòng khẩn cấp 24/7 (<span id="t3PctLabel">22%</span>)</div>
+                <div class="tier-amount" id="t3AmountLabel">770.000 ₫</div>
+                <div class="tier-sub" id="t3Sub">Quỹ hiện có: 5.000.000 ₫ (0.6 tháng sinh hoạt)</div>
               </div>
             </div>
-            <div class="daily-bars-container" id="dailyBarsContainer"></div>
-            <div class="daily-bars-xaxis" id="dailyBarsXAxis"></div>
+
+            <div class="alloc-controls">
+              <div class="alloc-row">
+                <div class="alloc-row-head">
+                  <span>🥇 Tầng 1: Tích lũy dài hạn / Vàng nhẫn</span>
+                  <span id="sliderT1Val">45%</span>
+                </div>
+                <input type="range" min="0" max="100" id="sliderT1" oninput="updateAllocation('longTerm', this.value)" />
+              </div>
+
+              <div class="alloc-row">
+                <div class="alloc-row-head">
+                  <span>🏦 Tầng 2: Tiết kiệm ngắn hạn (1–6 tháng)</span>
+                  <span id="sliderT2Val">33%</span>
+                </div>
+                <input type="range" min="0" max="100" id="sliderT2" oninput="updateAllocation('shortTerm', this.value)" />
+              </div>
+
+              <div class="alloc-row">
+                <div class="alloc-row-head">
+                  <span>🛡️ Tầng 3: Dự phòng khẩn cấp tiền mặt</span>
+                  <span id="sliderT3Val">22%</span>
+                </div>
+                <input type="range" min="0" max="100" id="sliderT3" oninput="updateAllocation('emergency', this.value)" />
+              </div>
+            </div>
+
+            <div class="asset-params-grid">
+              <div class="param-box">
+                <label>Giá vàng nhẫn 9999 tham chiếu (₫/chỉ)</label>
+                <input type="number" step="50000" id="goldPriceInput" class="money-input" onchange="updateGlobalParam('goldPricePerChi', this.value)" />
+              </div>
+              <div class="param-box">
+                <label>Quỹ dự phòng khẩn cấp hiện có (₫)</label>
+                <input type="number" step="100000" id="emergencyFundInput" class="money-input" onchange="updateGlobalParam('emergencyFundCurrent', this.value)" />
+              </div>
+            </div>
           </div>
 
-          <!-- Quick Add Daily Expense Form -->
-          <div class="daily-form-grid">
-            <input type="date" id="dailyDateInput" />
-            <input type="text" id="dailyDescInput" placeholder="Nội dung chi (VD: Ăn trưa, đổ xăng, siêu thị...)" onkeydown="if(event.key==='Enter') addDailyExpense()" />
-            <select id="dailyCategorySelect" class="input-clean"></select>
-            <input type="number" step="1000" id="dailyAmountInput" class="money-input" placeholder="Số tiền (₫)" onkeydown="if(event.key==='Enter') addDailyExpense()" />
-            <button class="btn btn-primary" onclick="addDailyExpense()">+ Ghi chi</button>
-          </div>
-
-          <!-- Filter & Summary Strip -->
-          <div class="daily-filter-bar">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span style="font-weight:600; color:var(--text-secondary);">Lọc theo ngày:</span>
-              <input type="date" id="dailyFilterDate" style="width:auto; padding:4px 8px; font-size:12.5px;" onchange="renderDailyExpenses()" />
-              <select id="dailyFilterCat" class="input-clean" style="width:auto; padding:4px 8px; font-size:12.5px;" onchange="renderDailyExpenses()">
-                <option value="all">Tất cả danh mục</option>
+          <!-- Gemini AI Data Analysis Section -->
+          <div class="card ai-card" id="geminiAnalystSection">
+            <div class="card-header">
+              <div class="card-title">
+                <span>🤖 Phân Tích Dữ Liệu Tài Chính</span>
+                <span class="ai-header-badge">✨ Gemini AI</span>
+              </div>
+              <select id="aiScopeSelect" class="input-clean" style="width:auto; font-size:12.5px; font-weight:600;" onchange="refreshDiagnosticsAndPrompt()">
+                <option value="month">Phân tích tháng đang chọn</option>
+                <option value="year">Phân tích tổng hợp cả năm</option>
               </select>
-              <button class="btn btn-outline btn-sm" onclick="clearDailyFilters()">Hiện cả tháng</button>
             </div>
-            <div id="dailyFilteredSummary" style="font-weight:700; color:var(--primary);"></div>
-          </div>
 
-          <!-- Daily Expense Table -->
-          <div class="daily-table-wrap">
-            <table class="daily-table">
-              <thead>
-                <tr>
-                  <th style="width:110px;">Ngày</th>
-                  <th>Khoản chi tiêu</th>
-                  <th style="width:190px;">Danh mục</th>
-                  <th style="width:130px; text-align:right;">Số tiền</th>
-                  <th style="width:54px; text-align:center;">Xóa</th>
-                </tr>
-              </thead>
-              <tbody id="dailyExpenseTableBody"></tbody>
-            </table>
-          </div>
-        </div>
+            <div class="diagnostic-grid" id="instantDiagnosticsGrid"></div>
 
-        <!-- Monthly Expense Categories & Limits Card -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">🧾 Ngân Sách &amp; Hạn Mức Chi Tiêu Tháng</div>
-            <button class="btn btn-outline btn-sm" onclick="addExpenseCategory()">+ Thêm nhóm chi</button>
-          </div>
-
-          <div id="expenseCategoriesContainer"></div>
-        </div>
-      </div>
-
-      <!-- RIGHT 30%: 3-Tier Cumulative Liquidity Pyramid + Gemini AI -->
-      <div>
-        <!-- 3-Tier Cumulative Liquidity Pyramid -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">🏛️ Tháp Tài Sản 3 Tầng</div>
-            <span class="badge badge-blue" id="pyramidPoolBadge">Dư tháng: 3.500.000 ₫</span>
-          </div>
-
-          <!-- Pyramid Visual with Cumulative Totals -->
-          <div class="pyramid-visual">
-            <div class="tier-shape tier-1">
-              <div class="tier-title">Tầng 1 • Tích lũy dài hạn (<span id="t1PctLabel">45%</span>)</div>
-              <div class="tier-amount" id="t1AmountLabel">+1.575.000 ₫/tháng</div>
-              <div class="tier-cumulative-pill" id="t1CumBadge">Tổng cộng dồn: 1.575.000 ₫</div>
-              <div class="tier-sub" id="t1Sub">Tích sản dài hạn không rút</div>
-            </div>
-            <div class="tier-shape tier-2">
-              <div class="tier-title">Tầng 2 • Tiết kiệm ngắn hạn (<span id="t2PctLabel">33%</span>)</div>
-              <div class="tier-amount" id="t2AmountLabel">+1.155.000 ₫/tháng</div>
-              <div class="tier-cumulative-pill" id="t2CumBadge">Tổng cộng dồn: 1.155.000 ₫</div>
-              <div class="tier-sub" id="t2Sub">Sổ kỳ hạn 1–6 tháng</div>
-            </div>
-            <div class="tier-shape tier-3">
-              <div class="tier-title">Tầng 3 • Dự phòng khẩn cấp (<span id="t3PctLabel">22%</span>)</div>
-              <div class="tier-amount" id="t3AmountLabel">+770.000 ₫/tháng</div>
-              <div class="tier-cumulative-pill" id="t3CumBadge">Tổng cộng dồn: 5.770.000 ₫</div>
-              <div class="tier-sub" id="t3Sub">Đạt 0.7 / 3.0 tháng chi tiêu</div>
-            </div>
-          </div>
-
-          <!-- Allocation Sliders -->
-          <div class="alloc-controls">
-            <div class="alloc-row">
-              <div class="alloc-row-head">
-                <span>🏛️ Tầng 1: Tích lũy dài hạn</span>
-                <span id="sliderT1Val">45%</span>
+            <div class="ai-controls-bar">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <strong style="font-size:13px; color:var(--ai-indigo);">Chuyên gia Tài chính Cá nhân Gemini AI</strong>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="btn btn-outline btn-sm" onclick="copyGeminiPrompt()">📋 Sao chép Prompt gửi Gemini</button>
+                  <button class="btn btn-ai btn-sm" id="runGeminiBtn" onclick="runGeminiAIAnalysis()">✨ Phân tích bằng Gemini AI</button>
+                </div>
               </div>
-              <input type="range" min="0" max="100" id="sliderT1" oninput="updateAllocation('longTerm', this.value)" />
-            </div>
 
-            <div class="alloc-row">
-              <div class="alloc-row-head">
-                <span>🏦 Tầng 2: Tiết kiệm ngắn hạn</span>
-                <span id="sliderT2Val">33%</span>
+              <div class="ai-api-row">
+                <input type="password" id="geminiApiKeyInput" placeholder="Dán Gemini API Key (AIza...) để AI phân tích trực tiếp" onchange="saveGeminiApiKey(this.value)" />
+                <select id="geminiModelSelect" class="input-clean">
+                  <option value="gemini-2.5-flash">Gemini 2.5 Flash (Nhanh)</option>
+                  <option value="gemini-2.5-pro">Gemini 2.5 Pro (Chuyên sâu)</option>
+                </select>
+                <button class="btn btn-outline btn-sm" onclick="togglePromptPreview()">👁️ Xem dữ liệu gửi AI</button>
               </div>
-              <input type="range" min="0" max="100" id="sliderT2" oninput="updateAllocation('shortTerm', this.value)" />
-            </div>
 
-            <div class="alloc-row">
-              <div class="alloc-row-head">
-                <span>🛡️ Tầng 3: Dự phòng khẩn cấp</span>
-                <span id="sliderT3Val">22%</span>
+              <div id="promptPreviewBox" style="display:none; margin-top:10px;">
+                <textarea id="geminiPromptTextarea" class="input-clean" rows="5" readonly style="font-size:12px; background:#F8FAFC;"></textarea>
               </div>
-              <input type="range" min="0" max="100" id="sliderT3" oninput="updateAllocation('emergency', this.value)" />
             </div>
-          </div>
 
-          <!-- Initial Balances (Added to Monthly Cumulative Sums) -->
-          <div class="asset-params-stack">
-            <div class="param-box">
-              <label>Số dư có sẵn Tầng 1 — Dài hạn (₫)</label>
-              <input type="number" step="100000" id="longTermInitialInput" class="money-input" onchange="updateGlobalParam('longTermInitialBalance', this.value)" />
-            </div>
-            <div class="param-box">
-              <label>Số dư có sẵn Tầng 2 — Ngắn hạn (₫)</label>
-              <input type="number" step="100000" id="shortTermInitialInput" class="money-input" onchange="updateGlobalParam('shortTermInitialBalance', this.value)" />
-            </div>
-            <div class="param-box">
-              <label>Số dư có sẵn Tầng 3 — Dự phòng ban đầu (₫)</label>
-              <input type="number" step="100000" id="emergencyInitialInput" class="money-input" onchange="updateGlobalParam('emergencyFundCurrent', this.value)" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Gemini AI Data Analysis Section -->
-        <div class="card ai-card" id="geminiAnalystSection">
-          <div class="card-header">
-            <div class="card-title">
-              <span>🤖 Phân Tích Tài Chính</span>
-              <span class="ai-header-badge">✨ Gemini AI</span>
-            </div>
-            <select id="aiScopeSelect" class="input-clean" style="width:auto; font-size:12px; font-weight:600;" onchange="refreshDiagnosticsAndPrompt()">
-              <option value="month">Tháng này</option>
-              <option value="year">Cả năm</option>
-            </select>
-          </div>
-
-          <!-- Instant Quantitative Diagnostic Cards -->
-          <div class="diagnostic-stack" id="instantDiagnosticsGrid"></div>
-
-          <!-- Gemini API & One-Click Prompt Controls -->
-          <div class="ai-controls-bar">
-            <input type="password" id="geminiApiKeyInput" placeholder="Dán Gemini API Key (AIza...)" onchange="saveGeminiApiKey(this.value)" />
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <select id="geminiModelSelect" class="input-clean" style="flex:1; font-size:12px;">
-                <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
-                <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
-              </select>
-              <button class="btn btn-outline btn-sm" onclick="copyGeminiPrompt()">📋 Copy Prompt</button>
-            </div>
-            <button class="btn btn-ai btn-sm" style="width:100%;" id="runGeminiBtn" onclick="runGeminiAIAnalysis()">✨ Phân tích ngay bằng Gemini AI</button>
-          </div>
-
-          <!-- AI Analysis Result Box -->
-          <div class="ai-output-box" id="geminiOutputBox">
-            <div style="color:var(--text-secondary);">
-              <strong>Sẵn sàng phân tích dòng tiền &amp; 3 tầng tích lũy:</strong>
-              <ul style="margin-top:6px;">
-                <li>Dán <strong>Gemini API Key</strong> vào ô trên và bấm <strong>✨ Phân tích ngay</strong> để nhận đánh giá chi tiết từng khoản chi hằng ngày và lộ trình đạt quỹ dự phòng 3–6 tháng.</li>
-                <li>Hoặc bấm <strong>📋 Copy Prompt</strong> để dán trực tiếp vào khung chat Gemini!</li>
-              </ul>
+            <div class="ai-output-box" id="geminiOutputBox">
+              <div style="color:var(--text-secondary);">
+                <strong>Sẵn sàng phân tích dữ liệu tài chính của bạn:</strong>
+                <ul style="margin-top:6px;">
+                  <li>Dán <strong>Gemini API Key</strong> vào ô phía trên và bấm <strong>✨ Phân tích bằng Gemini AI</strong> để nhận đánh giá trực tiếp.</li>
+                  <li>Hoặc bấm <strong>📋 Sao chép Prompt gửi Gemini</strong> để copy số liệu đã chuẩn hóa và dán thẳng vào khung chat Gemini.</li>
+                </ul>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  </main>
+    </main>
+  </div>
 
   <!-- Modal 1: Click-to-Select Excel Export -->
   <div class="modal-backdrop" id="excelModal">
     <div class="modal">
       <div class="modal-head">
         <h2>📊 Xuất Báo Cáo Excel (.xlsx)</h2>
-        <button class="modal-close" onclick="closeModal('excelModal')">&times;</button>
+        <button class="modal-close" onclick="closeModal('excelModal')">×</button>
       </div>
       <div class="modal-body">
         <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">
-          Chọn phạm vi thời gian bằng cách bấm trực tiếp vào thẻ <strong>Theo Tháng</strong> hoặc <strong>Theo Năm</strong> bên dưới:
+          Chọn phạm vi thời gian bằng cách bấm trực tiếp vào thẻ <strong>Theo Tháng</strong> hoặc <strong>Theo Năm</strong>:
         </p>
 
-        <!-- Clickable Mode Selector -->
         <div class="filter-mode-tabs">
           <div class="mode-tab active" id="modeTabMonth" onclick="setExcelFilterMode('month')">
             <div class="mode-tab-title">📅 Lọc theo Tháng</div>
-            <div class="mode-tab-sub">Xuất chi tiết 1 tháng + Nhật ký ngày</div>
+            <div class="mode-tab-sub">Xuất chi tiết 1 tháng cụ thể</div>
           </div>
           <div class="mode-tab" id="modeTabYear" onclick="setExcelFilterMode('year')">
             <div class="mode-tab-title">📆 Lọc theo Năm</div>
-            <div class="mode-tab-sub">Tổng hợp cả năm + cộng dồn 3 tầng</div>
+            <div class="mode-tab-sub">Tổng hợp cả năm + các sheet tháng</div>
           </div>
         </div>
 
-        <!-- Clickable Month or Year Chips -->
         <div id="excelFilterChipsLabel" style="font-size:12.5px; font-weight:700; color:var(--text-main);">
           Bấm chọn tháng cần xuất báo cáo:
         </div>
         <div class="chip-grid" id="excelFilterChips"></div>
 
-        <!-- Export Options -->
         <div class="checkbox-list">
           <label class="checkbox-item">
+            <input type="checkbox" id="optIncludeSummary" checked onchange="updateExcelPreview()" />
+            <span>Bảng tổng quan KPI & Cơ cấu tỷ trọng thu/chi</span>
+          </label>
+          <label class="checkbox-item">
             <input type="checkbox" id="optIncludeDetails" checked onchange="updateExcelPreview()" />
-            <span>Chi tiết nguồn thu, ngân sách tháng &amp; nhật ký chi hằng ngày</span>
+            <span>Chi tiết từng khoản thu nhập & chi tiêu theo danh mục</span>
           </label>
           <label class="checkbox-item">
             <input type="checkbox" id="optIncludePyramid" checked onchange="updateExcelPreview()" />
-            <span>Phân bổ Tháp Thanh Khoản 3 tầng &amp; Tổng cộng dồn</span>
+            <span>Phân bổ Tháp Thanh Khoản 3 tầng & Quy đổi chỉ vàng 9999</span>
           </label>
           <label class="checkbox-item" id="optYearlySheetsRow" style="display:none;">
             <input type="checkbox" id="optSplitMonthlySheets" checked onchange="updateExcelPreview()" />
@@ -1442,7 +1343,6 @@
           </label>
         </div>
 
-        <!-- Live Export Summary Preview -->
         <div class="export-preview-box" id="excelPreviewBox"></div>
       </div>
       <div class="modal-foot">
@@ -1452,84 +1352,19 @@
     </div>
   </div>
 
-  <!-- Modal 2: Google Drive Sync & JSON Backup -->
-  <div class="modal-backdrop" id="driveModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h2>☁️ Đồng Bộ Google Drive &amp; Sao Lưu</h2>
-        <button class="modal-close" onclick="closeModal('driveModal')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div style="background:var(--primary-soft); border:1px solid var(--primary-border); border-radius:10px; padding:12px; font-size:12.5px; margin-bottom:14px;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span><strong>Origin hiện tại:</strong> <code id="currentOriginLabel">http://localhost:8080</code></span>
-            <button class="btn btn-outline btn-sm" onclick="copyOrigin()">Sao chép</button>
-          </div>
-          <div style="margin-top:6px; color:var(--text-secondary);">
-            File đồng bộ trên Drive: <strong>QuanLyThuChi_ThanhKhoan.json</strong>
-          </div>
-        </div>
-
-        <label style="display:block; font-size:12.5px; font-weight:700; margin-bottom:6px;">Google OAuth 2.0 Client ID (Web application)</label>
-        <div class="secret-input-wrap">
-          <input
-            type="password"
-            id="driveClientIdInput"
-            autocomplete="off"
-            placeholder="473970938030-xxxx.apps.googleusercontent.com"
-            onchange="saveDriveClientId(this.value)"
-            onblur="saveDriveClientId(this.value)"
-          />
-          <button
-            type="button"
-            class="btn btn-outline btn-sm"
-            id="toggleClientIdVisibilityBtn"
-            onclick="toggleClientIdVisibility()"
-            title="Hiện / Ẩn Client ID"
-          >👁️</button>
-        </div>
-
-        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
-          <button class="btn btn-primary" onclick="connectGoogleDrive(false)">🔗 Kết nối Google Drive</button>
-          <button class="btn btn-outline" id="btnPushDrive" onclick="saveToGoogleDrive()" disabled>⬆️ Lưu lên Drive ngay</button>
-          <button class="btn btn-outline" id="btnPullDrive" onclick="loadFromGoogleDrive()" disabled>⬇️ Tải từ Drive về</button>
-        </div>
-
-        <label class="checkbox-item" style="margin-top:14px; padding:10px; background:var(--bg-subtle); border-radius:10px; border:1px solid var(--border);">
-          <input type="checkbox" id="autoSyncCheckbox" onchange="toggleAutoSync(this.checked)" />
-          <span><strong>Tự động đồng bộ lên Drive</strong> (tự lưu sau mỗi thay đổi 2 giây khi đã kết nối)</span>
-        </label>
-
-        <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
-
-        <div style="font-size:12.5px; font-weight:700; margin-bottom:8px;">Sao lưu thủ công trên máy tính (.JSON):</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-outline btn-sm" onclick="exportJsonFile()">📥 Xuất file .JSON</button>
-          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-            📤 Nhập file .JSON
-            <input type="file" accept=".json" style="display:none;" onchange="importJsonFile(event)" />
-          </label>
-        </div>
-      </div>
-      <div class="modal-foot">
-        <button class="btn btn-primary" onclick="closeModal('driveModal')">Hoàn tất</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal 3: Create New Month -->
+  <!-- Modal 2: Create New Month -->
   <div class="modal-backdrop" id="newMonthModal">
     <div class="modal" style="max-width:420px;">
       <div class="modal-head">
         <h2>📅 Tạo Kỳ Thu Chi Tháng Mới</h2>
-        <button class="modal-close" onclick="closeModal('newMonthModal')">&times;</button>
+        <button class="modal-close" onclick="closeModal('newMonthModal')">×</button>
       </div>
       <div class="modal-body">
         <label style="display:block; font-size:13px; font-weight:700; margin-bottom:6px;">Chọn tháng / năm:</label>
         <input type="month" id="newMonthPicker" class="input-clean" />
         <label class="checkbox-item" style="margin-top:12px;">
           <input type="checkbox" id="cloneCurrentMonthCheckbox" checked />
-          <span>Sao chép cấu trúc thu nhập, danh mục chi &amp; tỷ lệ tháp từ tháng hiện tại</span>
+          <span>Sao chép cấu trúc thu nhập, danh mục chi & tỷ lệ tháp từ tháng hiện tại</span>
         </label>
       </div>
       <div class="modal-foot">
@@ -1539,1539 +1374,50 @@
     </div>
   </div>
 
+  <!-- Modal 3: Admin Drive Dashboard (CHỈ HIỂN THỊ CHO ADMIN) -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal" style="max-width:720px;">
+      <div class="modal-head">
+        <h2>👑 Quản Trị Dữ Liệu Người Dùng (Google Drive Admin)</h2>
+        <button class="modal-close" onclick="closeModal('adminModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:var(--primary-soft); border:1px solid var(--primary-border); border-radius:10px; padding:12px; font-size:12.5px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <strong>Thư mục lưu trữ riêng tư trên Drive Admin:</strong> <code>QuanLyThuChi_Users_Data</code><br/>
+            <span style="color:var(--text-secondary);">Chỉ tài khoản Admin mới có quyền xem thư mục và danh sách này.</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-outline btn-sm" onclick="fetchAdminUsersList()">🔄 Tải lại danh sách</button>
+            <a id="adminDriveFolderLink" href="https://drive.google.com/drive/my-drive" target="_blank" class="btn btn-primary btn-sm" style="text-decoration:none;">📂 Mở Drive Admin</a>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Người dùng</th>
+                <th>Email</th>
+                <th>Lần đăng nhập cuối</th>
+                <th>File dữ liệu</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersTableBody">
+              <tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Đang tải danh sách người dùng...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" onclick="closeModal('adminModal')">Đóng</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
-  <script>
-    const STORAGE_KEY = 'fin_liquidity_pyramid_v1';
-    const AI_KEY_STORAGE = 'fin_gemini_api_key_v1';
-    const DRIVE_FILE_NAME = 'QuanLyThuChi_ThanhKhoan.json';
-    const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
-
-    let tokenClient = null;
-    let accessToken = null;
-    let driveFileId = null;
-    let autoSyncTimer = null;
-
-    // Excel filter modal state
-    let excelFilterMode = 'month';
-    let selectedExcelMonth = null;
-    let selectedExcelYear = null;
-
-    function getTodayISO() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-
-    function getDefaultData() {
-      return {
-        currentMonth: "2026-12",
-        emergencyFundCurrent: 5000000,
-        longTermInitialBalance: 0,
-        shortTermInitialBalance: 0,
-        syncDailyToCategory: true,
-        driveSettings: {
-          clientId: "",
-          autoSync: false,
-          lastSyncTime: null
-        },
-        months: {
-          "2026-12": {
-            label: "Tháng 12/2026",
-            incomes: [
-              { id: "inc_1", name: "Lương cứng", amount: 8300000, type: "fixed" },
-              { id: "inc_2", name: "Phụ cấp", amount: 2700000, type: "fixed" },
-              { id: "inc_3", name: "Hoa hồng", amount: 1000000, type: "variable" }
-            ],
-            dailyExpenses: [
-              { id: "d_1", date: "2026-12-03", desc: "Đi siêu thị mua thực phẩm tuần", categoryId: "cat_2", amount: 240000 },
-              { id: "d_2", date: "2026-12-06", desc: "Đổ xăng xe & gửi xe", categoryId: "cat_3", amount: 95000 },
-              { id: "d_3", date: "2026-12-09", desc: "Cơm trưa văn phòng & cà phê", categoryId: "cat_2", amount: 65000 }
-            ],
-            expenseCategories: [
-              {
-                id: "cat_1",
-                name: "Nhà ở & Hóa đơn cố định",
-                color: "#254EDB",
-                open: true,
-                items: [
-                  { id: "exp_1", name: "Tiền thuê nhà / phòng trọ", amount: 3500000, max: 6000000 },
-                  { id: "exp_2", name: "Điện, nước, internet, gửi xe", amount: 0, max: 2000000 }
-                ]
-              },
-              {
-                id: "cat_2",
-                name: "Ăn uống & Nhu yếu phẩm",
-                color: "#059669",
-                open: true,
-                items: [
-                  { id: "exp_3", name: "Đi chợ / nấu ăn hàng ngày", amount: 3000000, max: 5000000 },
-                  { id: "exp_4", name: "Ăn ngoài, cà phê, giao lưu", amount: 1000000, max: 3000000 }
-                ]
-              },
-              {
-                id: "cat_3",
-                name: "Di chuyển & Cá nhân",
-                color: "#D97706",
-                open: true,
-                items: [
-                  { id: "exp_5", name: "Xăng xe / đi lại", amount: 500000, max: 2000000 },
-                  { id: "exp_6", name: "Đồ dùng cá nhân & hiếu hỉ", amount: 500000, max: 3000000 }
-                ]
-              }
-            ],
-            allocation: {
-              longTerm: 45,
-              shortTerm: 33,
-              emergency: 22
-            }
-          }
-        }
-      };
-    }
-
-    let appData = loadData();
-
-    function loadData() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return getDefaultData();
-        const parsed = JSON.parse(raw);
-        if (!parsed.months || Object.keys(parsed.months).length === 0) return getDefaultData();
-        if (typeof parsed.longTermInitialBalance === 'undefined') parsed.longTermInitialBalance = 0;
-        if (typeof parsed.shortTermInitialBalance === 'undefined') parsed.shortTermInitialBalance = 0;
-        if (typeof parsed.syncDailyToCategory === 'undefined') parsed.syncDailyToCategory = true;
-        Object.values(parsed.months).forEach(m => {
-          if (!Array.isArray(m.dailyExpenses)) m.dailyExpenses = [];
-        });
-        return parsed;
-      } catch (e) {
-        return getDefaultData();
-      }
-    }
-
-    function saveData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-      if (appData.driveSettings?.autoSync && accessToken) {
-        clearTimeout(autoSyncTimer);
-        autoSyncTimer = setTimeout(() => {
-          saveToGoogleDrive(true);
-        }, 2000);
-      }
-    }
-
-    function formatVND(num) {
-      return Math.round(Number(num) || 0).toLocaleString('vi-VN') + ' ₫';
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 3200);
-    }
-
-    function getActiveMonthObj() {
-      if (!appData.months[appData.currentMonth]) {
-        appData.currentMonth = Object.keys(appData.months).sort().pop();
-      }
-      const m = appData.months[appData.currentMonth];
-      if (!Array.isArray(m.dailyExpenses)) m.dailyExpenses = [];
-      return m;
-    }
-
-    function getDailyTotalByCategory(monthObj, categoryId) {
-      return (monthObj.dailyExpenses || [])
-        .filter(d => d.categoryId === categoryId)
-        .reduce((s, d) => s + (Number(d.amount) || 0), 0);
-    }
-
-    function computeMonthMetrics(monthKey) {
-      const m = appData.months[monthKey];
-      const fixedIncome = m.incomes
-        .filter(i => i.type === 'fixed')
-        .reduce((s, i) => s + (Number(i.amount) || 0), 0);
-      const variableIncome = m.incomes
-        .filter(i => i.type !== 'fixed')
-        .reduce((s, i) => s + (Number(i.amount) || 0), 0);
-      const totalIncome = fixedIncome + variableIncome;
-
-      let budgetExpense = 0;
-      m.expenseCategories.forEach(cat => {
-        cat.items.forEach(item => {
-          budgetExpense += (Number(item.amount) || 0);
-        });
-      });
-
-      const dailyTotalExpense = (m.dailyExpenses || []).reduce((s, d) => s + (Number(d.amount) || 0), 0);
-      const totalExpense = appData.syncDailyToCategory ? (budgetExpense + dailyTotalExpense) : budgetExpense;
-
-      const surplus = Math.max(0, totalIncome - totalExpense);
-      const netBalance = totalIncome - totalExpense;
-      const savingsRate = totalIncome > 0 ? (netBalance / totalIncome) * 100 : 0;
-      const fixedRatio = totalIncome > 0 ? (fixedIncome / totalIncome) * 100 : 0;
-      const expenseRatio = totalIncome > 0 ? (totalExpense / totalIncome) * 100 : 0;
-      const fixedCoverage = fixedIncome > 0 ? (totalExpense / fixedIncome) * 100 : 0;
-
-      const alloc = m.allocation || { longTerm: 45, shortTerm: 33, emergency: 22 };
-      const longTermAmt = Math.round(surplus * (alloc.longTerm / 100));
-      const shortTermAmt = Math.round(surplus * (alloc.shortTerm / 100));
-      const emergencyAmt = Math.max(0, surplus - longTermAmt - shortTermAmt);
-
-      return {
-        monthKey,
-        label: m.label || monthKey,
-        fixedIncome,
-        variableIncome,
-        totalIncome,
-        budgetExpense,
-        dailyTotalExpense,
-        totalExpense,
-        surplus,
-        netBalance,
-        savingsRate,
-        fixedRatio,
-        expenseRatio,
-        fixedCoverage,
-        alloc,
-        longTermAmt,
-        shortTermAmt,
-        emergencyAmt
-      };
-    }
-
-    function computeAllMonthsCumulativeTiers() {
-      const monthKeys = Object.keys(appData.months);
-      let monthsLongTerm = 0;
-      let monthsShortTerm = 0;
-      let monthsEmergency = 0;
-
-      monthKeys.forEach(k => {
-        const met = computeMonthMetrics(k);
-        monthsLongTerm += met.longTermAmt;
-        monthsShortTerm += met.shortTermAmt;
-        monthsEmergency += met.emergencyAmt;
-      });
-
-      const initT1 = Number(appData.longTermInitialBalance) || 0;
-      const initT2 = Number(appData.shortTermInitialBalance) || 0;
-      const initT3 = Number(appData.emergencyFundCurrent) || 0;
-
-      const totalT1 = initT1 + monthsLongTerm;
-      const totalT2 = initT2 + monthsShortTerm;
-      const totalT3 = initT3 + monthsEmergency;
-
-      return {
-        monthCount: monthKeys.length,
-        monthsLongTerm,
-        monthsShortTerm,
-        monthsEmergency,
-        totalT1,
-        totalT2,
-        totalT3,
-        grandTotalWealth: totalT1 + totalT2 + totalT3
-      };
-    }
-
-    function renderAll() {
-      const focusedCatId = document.activeElement && document.activeElement.id && document.activeElement.id.startsWith('cat_name_input_')
-        ? document.activeElement.id
-        : null;
-      const selectionStart = focusedCatId ? document.activeElement.selectionStart : null;
-      const selectionEnd = focusedCatId ? document.activeElement.selectionEnd : null;
-
-      renderMonthSelect();
-      const m = getActiveMonthObj();
-      const metrics = computeMonthMetrics(appData.currentMonth);
-      const cum = computeAllMonthsCumulativeTiers();
-      const emergencyMonths = metrics.totalExpense > 0 ? cum.totalT3 / metrics.totalExpense : 0;
-
-      // Update KPI Cards
-      document.getElementById('kpiTotalIncome').textContent = formatVND(metrics.totalIncome);
-      document.getElementById('kpiFixedRatio').textContent = `Cố định: ${metrics.fixedRatio.toFixed(0)}%`;
-      document.getElementById('kpiIncomeBreakdown').textContent =
-        `Cố định: ${formatVND(metrics.fixedIncome)} • Biến động: ${formatVND(metrics.variableIncome)}`;
-
-      document.getElementById('kpiTotalExpense').textContent = formatVND(metrics.totalExpense);
-      document.getElementById('kpiExpenseRatio').textContent = `${metrics.expenseRatio.toFixed(1)}% thu nhập`;
-      document.getElementById('kpiFixedCoverage').textContent =
-        `Chiếm ${metrics.fixedCoverage.toFixed(1)}% thu nhập cố định`;
-
-      document.getElementById('kpiNetSurplus').textContent = formatVND(metrics.netBalance);
-      document.getElementById('kpiSavingsRate').textContent = `${metrics.savingsRate.toFixed(1)}%`;
-
-      document.getElementById('kpiCumulativeMonths').textContent = `${cum.monthCount} tháng`;
-      document.getElementById('kpiTotalWealth').textContent = formatVND(cum.grandTotalWealth);
-      document.getElementById('kpiWealthBreakdown').textContent =
-        `Dài hạn: ${formatVND(cum.totalT1)} • Ngắn hạn: ${formatVND(cum.totalT2)} • Dự phòng: ${formatVND(cum.totalT3)}`;
-
-      const fixedSurplus = metrics.fixedIncome - metrics.totalExpense;
-      const badgeEl = document.getElementById('fixedSurplusBadge');
-      badgeEl.textContent = `Dư từ lương cứng: ${fixedSurplus >= 0 ? '+' : ''}${formatVND(fixedSurplus)}`;
-      badgeEl.className = fixedSurplus >= 0 ? 'badge badge-green' : 'badge badge-red';
-
-      // Render Incomes (Top Horizontal Grid)
-      const incList = document.getElementById('incomeList');
-      incList.innerHTML = '';
-      m.incomes.forEach((inc, idx) => {
-        const row = document.createElement('div');
-        row.className = 'income-row';
-        row.innerHTML = `
-          <input type="text" value="${escapeHtml(inc.name)}" onchange="updateIncome(${idx}, 'name', this.value)" />
-          <select class="input-clean" onchange="updateIncome(${idx}, 'type', this.value)">
-            <option value="fixed" ${inc.type === 'fixed' ? 'selected' : ''}>Cố định</option>
-            <option value="variable" ${inc.type !== 'fixed' ? 'selected' : ''}>Biến động</option>
-          </select>
-          <input type="number" step="100000" class="money-input" value="${inc.amount}" onchange="updateIncome(${idx}, 'amount', this.value)" />
-          <button class="btn btn-danger-soft btn-sm" onclick="deleteIncome(${idx})" title="Xóa">✕</button>
-        `;
-        incList.appendChild(row);
-      });
-
-      // Render Daily Expenses Chart, Controls & Table
-      document.getElementById('syncDailyToCategoryCheckbox').checked = Boolean(appData.syncDailyToCategory);
-      document.getElementById('dailyTotalBadge').textContent = `Tổng ghi chép ngày: ${formatVND(metrics.dailyTotalExpense)}`;
-      const dateInput = document.getElementById('dailyDateInput');
-      if (!dateInput.value) {
-        dateInput.value = getTodayISO().startsWith(appData.currentMonth) ? getTodayISO() : `${appData.currentMonth}-01`;
-      }
-      populateDailyCategorySelects(m);
-      renderDailyExpenses();
-
-      // Render Expense Categories
-      const catContainer = document.getElementById('expenseCategoriesContainer');
-      catContainer.innerHTML = '';
-      m.expenseCategories.forEach((cat, cIdx) => {
-        const baseCatTotal = cat.items.reduce((s, it) => s + (Number(it.amount) || 0), 0);
-        const dailyCatTotal = getDailyTotalByCategory(m, cat.id);
-        const displayCatTotal = appData.syncDailyToCategory ? (baseCatTotal + dailyCatTotal) : baseCatTotal;
-
-        const box = document.createElement('div');
-        box.className = 'category-box';
-
-        let itemsHtml = '';
-        if (cat.open !== false) {
-          const dailyNoteBanner = (appData.syncDailyToCategory && dailyCatTotal > 0)
-            ? `<div style="font-size:12px; color:var(--primary); background:var(--primary-soft); padding:6px 10px; border-radius:8px;">
-                 + Đã cộng thêm <strong>${formatVND(dailyCatTotal)}</strong> từ Nhật ký chi tiêu hằng ngày thuộc nhóm này.
-               </div>`
-            : '';
-
-          itemsHtml = `<div class="category-body">${dailyNoteBanner}` + cat.items.map((item, iIdx) => {
-            const pct = item.max > 0 ? Math.min(100, (item.amount / item.max) * 100) : 0;
-            const fillColor = pct >= 95 ? '#DC2626' : (pct >= 75 ? '#D97706' : '#254EDB');
-            return `
-              <div class="expense-item">
-                <div class="expense-top">
-                  <input type="text" value="${escapeHtml(item.name)}" onchange="updateExpenseItem(${cIdx}, ${iIdx}, 'name', this.value)" />
-                  <input type="number" step="50000" class="money-input" value="${item.amount}" onchange="updateExpenseItem(${cIdx}, ${iIdx}, 'amount', this.value)" />
-                  <button class="btn btn-danger-soft btn-sm" onclick="deleteExpenseItem(${cIdx}, ${iIdx})">✕</button>
-                </div>
-                <div class="expense-slider-row">
-                  <input type="range" min="0" max="${item.max || 5000000}" step="50000" value="${item.amount}"
-                    oninput="updateExpenseItem(${cIdx}, ${iIdx}, 'amount', this.value, true)"
-                    onchange="updateExpenseItem(${cIdx}, ${iIdx}, 'amount', this.value, false)" />
-                  <span class="cap-label">Trần: ${formatVND(item.max || 5000000)}</span>
-                </div>
-                <div class="progress-track">
-                  <div class="progress-fill" style="width:${pct}%; background:${fillColor};"></div>
-                </div>
-              </div>
-            `;
-          }).join('') + `
-            <div style="display:flex; justify-content:space-between; margin-top:4px;">
-              <button class="btn btn-outline btn-sm" onclick="addExpenseItem(${cIdx})">+ Thêm khoản chi</button>
-              <button class="btn btn-danger-soft btn-sm" onclick="deleteExpenseCategory(${cIdx})">Xóa nhóm</button>
-            </div>
-          </div>`;
-        }
-
-        box.innerHTML = `
-          <div class="category-head" onclick="toggleCategory(${cIdx})">
-            <div class="category-head-left" onclick="event.stopPropagation()">
-              <input
-                type="color"
-                value="${cat.color || '#254EDB'}"
-                title="Đổi màu nhóm chi"
-                style="width:24px; height:24px; border:none; background:transparent; cursor:pointer; padding:0;"
-                onchange="updateCategoryColor(${cIdx}, this.value)"
-              />
-              <input
-                type="text"
-                id="cat_name_input_${cat.id}"
-                value="${escapeHtml(cat.name)}"
-                placeholder="Nhập tên nhóm chi..."
-                style="width:230px; max-width:52vw; padding:5px 9px; font-weight:700; font-size:13.5px;"
-                onchange="updateCategoryName(${cIdx}, this.value)"
-                onkeydown="if(event.key==='Enter'){ this.blur(); }"
-              />
-            </div>
-            <div style="display:flex; align-items:center; gap:10px;">
-              <strong style="font-size:14px;">${formatVND(displayCatTotal)}</strong>
-              <span style="color:var(--text-muted); font-size:12px;">${cat.open !== false ? '▲' : '▼'}</span>
-            </div>
-          </div>
-          ${itemsHtml}
-        `;
-        catContainer.appendChild(box);
-      });
-
-      if (focusedCatId) {
-        const restored = document.getElementById(focusedCatId);
-        if (restored) {
-          restored.focus();
-          if (selectionStart !== null && selectionEnd !== null) {
-            try { restored.setSelectionRange(selectionStart, selectionEnd); } catch (e) {}
-          }
-        }
-      }
-
-      // Render 3-Tier Cumulative Liquidity Pyramid (Right 30%)
-      document.getElementById('pyramidPoolBadge').textContent = `Dư tháng: ${formatVND(metrics.surplus)}`;
-      document.getElementById('t1PctLabel').textContent = `${metrics.alloc.longTerm}%`;
-      document.getElementById('t2PctLabel').textContent = `${metrics.alloc.shortTerm}%`;
-      document.getElementById('t3PctLabel').textContent = `${metrics.alloc.emergency}%`;
-
-      document.getElementById('t1AmountLabel').textContent = `+${formatVND(metrics.longTermAmt)}/tháng`;
-      document.getElementById('t1CumBadge').textContent = `Tổng cộng dồn: ${formatVND(cum.totalT1)}`;
-      document.getElementById('t1Sub').textContent = `Tích lũy ${cum.monthCount} tháng + vốn có sẵn`;
-
-      document.getElementById('t2AmountLabel').textContent = `+${formatVND(metrics.shortTermAmt)}/tháng`;
-      document.getElementById('t2CumBadge').textContent = `Tổng cộng dồn: ${formatVND(cum.totalT2)}`;
-      document.getElementById('t2Sub').textContent = `Sổ kỳ hạn 1–6 tháng (${cum.monthCount} tháng)`;
-
-      document.getElementById('t3AmountLabel').textContent = `+${formatVND(metrics.emergencyAmt)}/tháng`;
-      document.getElementById('t3CumBadge').textContent = `Tổng cộng dồn: ${formatVND(cum.totalT3)}`;
-      document.getElementById('t3Sub').textContent = `Đạt ${emergencyMonths.toFixed(1)} / 3.0 tháng chi tiêu`;
-
-      document.getElementById('sliderT1').value = metrics.alloc.longTerm;
-      document.getElementById('sliderT2').value = metrics.alloc.shortTerm;
-      document.getElementById('sliderT3').value = metrics.alloc.emergency;
-      document.getElementById('sliderT1Val').textContent = `${metrics.alloc.longTerm}%`;
-      document.getElementById('sliderT2Val').textContent = `${metrics.alloc.shortTerm}%`;
-      document.getElementById('sliderT3Val').textContent = `${metrics.alloc.emergency}%`;
-
-      document.getElementById('longTermInitialInput').value = appData.longTermInitialBalance || 0;
-      document.getElementById('shortTermInitialInput').value = appData.shortTermInitialBalance || 0;
-      document.getElementById('emergencyInitialInput').value = appData.emergencyFundCurrent || 0;
-
-      // Drive modal state sync
-      document.getElementById('currentOriginLabel').textContent = window.location.origin;
-      const clientIdInput = document.getElementById('driveClientIdInput');
-      if (clientIdInput) {
-        clientIdInput.value = appData.driveSettings?.clientId || '';
-        clientIdInput.type = 'password';
-      }
-      const toggleBtn = document.getElementById('toggleClientIdVisibilityBtn');
-      if (toggleBtn) toggleBtn.textContent = '👁️';
-      document.getElementById('autoSyncCheckbox').checked = Boolean(appData.driveSettings?.autoSync);
-
-      refreshDiagnosticsAndPrompt();
-    }
-
-    // =========================================================================
-    // DAILY EXPENSE BAR CHART & TRACKER LOGIC
-    // =========================================================================
-    function renderDailyBarChart(monthObj) {
-      const barsContainer = document.getElementById('dailyBarsContainer');
-      const xaxisContainer = document.getElementById('dailyBarsXAxis');
-      const statsEl = document.getElementById('dailyChartStats');
-
-      const [yrStr, moStr] = appData.currentMonth.split('-');
-      const yearNum = Number(yrStr);
-      const monthNum = Number(moStr);
-      const daysInMonth = new Date(yearNum, monthNum, 0).getDate();
-
-      const activeFilterDate = document.getElementById('dailyFilterDate').value;
-      const filterCat = document.getElementById('dailyFilterCat').value;
-
-      const dayTotals = new Array(daysInMonth + 1).fill(0);
-      (monthObj.dailyExpenses || []).forEach(item => {
-        if (!item.date || !item.date.startsWith(appData.currentMonth + '-')) return;
-        if (filterCat && filterCat !== 'all' && item.categoryId !== filterCat) return;
-        const dayNum = Number(item.date.split('-')[2]);
-        if (dayNum >= 1 && dayNum <= daysInMonth) {
-          dayTotals[dayNum] += (Number(item.amount) || 0);
-        }
-      });
-
-      let maxSpend = 0;
-      let peakDay = 0;
-      let activeDaysCount = 0;
-      let sumSpend = 0;
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        if (dayTotals[d] > 0) {
-          activeDaysCount++;
-          sumSpend += dayTotals[d];
-          if (dayTotals[d] > maxSpend) {
-            maxSpend = dayTotals[d];
-            peakDay = d;
-          }
-        }
-      }
-
-      const avgSpend = activeDaysCount > 0 ? sumSpend / activeDaysCount : 0;
-      statsEl.innerHTML = `
-        <span>TB/ngày có chi: <strong>${formatVND(avgSpend)}</strong></span>
-        <span>•</span>
-        <span>Cao nhất${peakDay > 0 ? ` (Ngày ${String(peakDay).padStart(2, '0')}/${moStr})` : ''}: <strong style="color:var(--accent-amber);">${formatVND(maxSpend)}</strong></span>
-      `;
-
-      let barsHtml = '';
-      let ticksHtml = '';
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dayStr = String(d).padStart(2, '0');
-        const isoDate = `${appData.currentMonth}-${dayStr}`;
-        const val = dayTotals[d];
-        const heightPct = maxSpend > 0 && val > 0 ? Math.max(8, Math.round((val / maxSpend) * 100)) : 3;
-        const isActive = activeFilterDate === isoDate;
-        const isPeak = val > 0 && val === maxSpend && activeDaysCount > 1;
-
-        let barClass = 'daily-bar-fill';
-        if (val > 0) barClass += isPeak ? ' peak-spend' : ' has-spend';
-
-        barsHtml += `
-          <div class="daily-bar-col ${isActive ? 'active-day' : ''}" onclick="toggleChartDayFilter('${isoDate}')">
-            <div class="daily-bar-tooltip">${dayStr}/${moStr}: ${formatVND(val)}</div>
-            <div class="${barClass}" style="height:${heightPct}%;"></div>
-          </div>
-        `;
-
-        const showLabel = (d === 1 || d % 2 === 1 || d === daysInMonth);
-        ticksHtml += `<div class="daily-xaxis-tick ${val > 0 ? 'has-spend-tick' : ''}">${showLabel ? dayStr : ''}</div>`;
-      }
-
-      barsContainer.innerHTML = barsHtml;
-      xaxisContainer.innerHTML = ticksHtml;
-    }
-
-    function toggleChartDayFilter(isoDate) {
-      const filterInput = document.getElementById('dailyFilterDate');
-      if (filterInput.value === isoDate) {
-        filterInput.value = '';
-      } else {
-        filterInput.value = isoDate;
-        document.getElementById('dailyDateInput').value = isoDate;
-      }
-      renderDailyExpenses();
-    }
-
-    function populateDailyCategorySelects(monthObj) {
-      const formSel = document.getElementById('dailyCategorySelect');
-      const filterSel = document.getElementById('dailyFilterCat');
-      const prevFormVal = formSel.value;
-      const prevFilterVal = filterSel.value;
-
-      const optionsHtml = monthObj.expenseCategories.map(c =>
-        `<option value="${c.id}">${escapeHtml(c.name)}</option>`
-      ).join('');
-
-      formSel.innerHTML = optionsHtml;
-      if (prevFormVal && monthObj.expenseCategories.some(c => c.id === prevFormVal)) {
-        formSel.value = prevFormVal;
-      }
-
-      filterSel.innerHTML = `<option value="all">Tất cả danh mục</option>` + optionsHtml;
-      if (prevFilterVal && (prevFilterVal === 'all' || monthObj.expenseCategories.some(c => c.id === prevFilterVal))) {
-        filterSel.value = prevFilterVal;
-      }
-    }
-
-    function addDailyExpense() {
-      const m = getActiveMonthObj();
-      const dateVal = document.getElementById('dailyDateInput').value || `${appData.currentMonth}-01`;
-      const descVal = document.getElementById('dailyDescInput').value.trim();
-      const catId = document.getElementById('dailyCategorySelect').value || (m.expenseCategories[0]?.id || '');
-      const amountVal = Number(document.getElementById('dailyAmountInput').value) || 0;
-
-      if (!descVal || amountVal <= 0) {
-        showToast('Vui lòng nhập nội dung và số tiền chi tiêu > 0.');
-        return;
-      }
-
-      m.dailyExpenses.push({
-        id: 'daily_' + Date.now(),
-        date: dateVal,
-        desc: descVal,
-        categoryId: catId,
-        amount: amountVal
-      });
-
-      document.getElementById('dailyDescInput').value = '';
-      document.getElementById('dailyAmountInput').value = '';
-      saveData();
-      renderAll();
-      showToast(`Đã ghi nhận chi ${formatVND(amountVal)}`);
-    }
-
-    function deleteDailyExpense(dailyId) {
-      const m = getActiveMonthObj();
-      m.dailyExpenses = m.dailyExpenses.filter(d => d.id !== dailyId);
-      saveData();
-      renderAll();
-    }
-
-    function toggleSyncDailyToCategory(checked) {
-      appData.syncDailyToCategory = checked;
-      saveData();
-      renderAll();
-      showToast(checked ? 'Đã bật tự cộng chi hằng ngày vào tổng chi tháng' : 'Chỉ theo dõi chi hằng ngày độc lập');
-    }
-
-    function clearDailyFilters() {
-      document.getElementById('dailyFilterDate').value = '';
-      document.getElementById('dailyFilterCat').value = 'all';
-      renderDailyExpenses();
-    }
-
-    function renderDailyExpenses() {
-      const m = getActiveMonthObj();
-      renderDailyBarChart(m);
-
-      const tbody = document.getElementById('dailyExpenseTableBody');
-      const filterDate = document.getElementById('dailyFilterDate').value;
-      const filterCat = document.getElementById('dailyFilterCat').value;
-
-      const catMap = {};
-      m.expenseCategories.forEach(c => { catMap[c.id] = c.name; });
-
-      let list = [...(m.dailyExpenses || [])];
-      if (filterDate) list = list.filter(item => item.date === filterDate);
-      if (filterCat && filterCat !== 'all') list = list.filter(item => item.categoryId === filterCat);
-
-      list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-
-      const filteredSum = list.reduce((s, it) => s + (Number(it.amount) || 0), 0);
-      document.getElementById('dailyFilteredSummary').textContent =
-        `${list.length} giao dịch • Tổng hiển thị: ${formatVND(filteredSum)}`;
-
-      if (list.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">
-              Chưa có khoản chi tiêu hằng ngày nào phù hợp bộ lọc. Hãy nhập khoản chi ở thanh phía trên!
-            </td>
-          </tr>
-        `;
-        return;
-      }
-
-      tbody.innerHTML = list.map(item => {
-        const dateParts = (item.date || '').split('-');
-        const fmtDate = dateParts.length === 3 ? `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}` : item.date;
-        const catName = catMap[item.categoryId] || 'Khác';
-        return `
-          <tr>
-            <td style="font-variant-numeric:tabular-nums; color:var(--text-secondary);">${fmtDate}</td>
-            <td style="font-weight:600;">${escapeHtml(item.desc)}</td>
-            <td><span class="badge badge-blue">${escapeHtml(catName)}</span></td>
-            <td style="text-align:right; font-weight:700; font-variant-numeric:tabular-nums;">${formatVND(item.amount)}</td>
-            <td style="text-align:center;">
-              <button class="btn btn-danger-soft btn-sm" onclick="deleteDailyExpense('${item.id}')" title="Xóa">✕</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function renderMonthSelect() {
-      const sel = document.getElementById('monthSelect');
-      const keys = Object.keys(appData.months).sort().reverse();
-      sel.innerHTML = keys.map(k =>
-        `<option value="${k}" ${k === appData.currentMonth ? 'selected' : ''}>${appData.months[k].label || k}</option>`
-      ).join('');
-    }
-
-    function switchMonth(monthKey) {
-      appData.currentMonth = monthKey;
-      document.getElementById('dailyDateInput').value = `${monthKey}-01`;
-      clearDailyFilters();
-      saveData();
-      renderAll();
-    }
-
-    // CRUD Operations
-    function updateIncome(idx, field, value) {
-      const m = getActiveMonthObj();
-      m.incomes[idx][field] = field === 'amount' ? (Number(value) || 0) : value;
-      saveData();
-      renderAll();
-    }
-
-    function addIncomeItem() {
-      const m = getActiveMonthObj();
-      m.incomes.push({
-        id: 'inc_' + Date.now(),
-        name: 'Khoản thu mới',
-        amount: 500000,
-        type: 'variable'
-      });
-      saveData();
-      renderAll();
-    }
-
-    function deleteIncome(idx) {
-      const m = getActiveMonthObj();
-      if (m.incomes.length <= 1) {
-        showToast('Cần giữ lại ít nhất 1 nguồn thu nhập.');
-        return;
-      }
-      m.incomes.splice(idx, 1);
-      saveData();
-      renderAll();
-    }
-
-    function toggleCategory(cIdx) {
-      const m = getActiveMonthObj();
-      m.expenseCategories[cIdx].open = m.expenseCategories[cIdx].open === false ? true : false;
-      saveData();
-      renderAll();
-    }
-
-    function updateCategoryName(cIdx, value) {
-      const m = getActiveMonthObj();
-      const trimmed = String(value || '').trim();
-      m.expenseCategories[cIdx].name = trimmed || 'Danh mục chi mới';
-      saveData();
-      renderAll();
-    }
-
-    function updateCategoryColor(cIdx, colorHex) {
-      const m = getActiveMonthObj();
-      m.expenseCategories[cIdx].color = colorHex || '#254EDB';
-      saveData();
-      renderAll();
-    }
-
-    function updateExpenseItem(cIdx, iIdx, field, value, liveOnly = false) {
-      const m = getActiveMonthObj();
-      const val = field === 'amount' ? (Number(value) || 0) : value;
-      m.expenseCategories[cIdx].items[iIdx][field] = val;
-      if (field === 'amount' && val > (m.expenseCategories[cIdx].items[iIdx].max || 5000000)) {
-        m.expenseCategories[cIdx].items[iIdx].max = Math.ceil(val / 1000000) * 1000000;
-      }
-      if (!liveOnly) saveData();
-      renderAll();
-    }
-
-    function addExpenseItem(cIdx) {
-      const m = getActiveMonthObj();
-      m.expenseCategories[cIdx].items.push({
-        id: 'exp_' + Date.now(),
-        name: 'Khoản chi mới',
-        amount: 200000,
-        max: 2000000
-      });
-      saveData();
-      renderAll();
-    }
-
-    function deleteExpenseItem(cIdx, iIdx) {
-      const m = getActiveMonthObj();
-      m.expenseCategories[cIdx].items.splice(iIdx, 1);
-      saveData();
-      renderAll();
-    }
-
-    function addExpenseCategory() {
-      const m = getActiveMonthObj();
-      const newCatId = 'cat_' + Date.now();
-      m.expenseCategories.push({
-        id: newCatId,
-        name: 'Danh mục chi mới',
-        color: '#254EDB',
-        open: true,
-        items: [
-          { id: 'exp_' + (Date.now() + 1), name: 'Khoản chi mẫu', amount: 0, max: 2000000 }
-        ]
-      });
-      saveData();
-      renderAll();
-
-      const nameInput = document.getElementById(`cat_name_input_${newCatId}`);
-      if (nameInput) {
-        nameInput.focus();
-        nameInput.select();
-      }
-    }
-
-    function deleteExpenseCategory(cIdx) {
-      const m = getActiveMonthObj();
-      m.expenseCategories.splice(cIdx, 1);
-      saveData();
-      renderAll();
-    }
-
-    function updateAllocation(changedKey, rawVal) {
-      const m = getActiveMonthObj();
-      const val = Math.max(0, Math.min(100, Number(rawVal) || 0));
-      const keys = ['longTerm', 'shortTerm', 'emergency'];
-      const others = keys.filter(k => k !== changedKey);
-      const rem = 100 - val;
-      const otherSum = (m.allocation[others[0]] || 0) + (m.allocation[others[1]] || 0);
-
-      m.allocation[changedKey] = val;
-      if (otherSum === 0) {
-        m.allocation[others[0]] = Math.floor(rem / 2);
-        m.allocation[others[1]] = rem - m.allocation[others[0]];
-      } else {
-        m.allocation[others[0]] = Math.round((m.allocation[others[0]] / otherSum) * rem);
-        m.allocation[others[1]] = rem - m.allocation[others[0]];
-      }
-      saveData();
-      renderAll();
-    }
-
-    function updateGlobalParam(key, val) {
-      appData[key] = Math.max(0, Number(val) || 0);
-      saveData();
-      renderAll();
-    }
-
-    // New Month Modal
-    function openNewMonthModal() {
-      const [y, m] = appData.currentMonth.split('-').map(Number);
-      const nextDate = new Date(y, m, 1);
-      const nextStr = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, '0')}`;
-      document.getElementById('newMonthPicker').value = nextStr;
-      openModal('newMonthModal');
-    }
-
-    function createNewMonth() {
-      const val = document.getElementById('newMonthPicker').value;
-      if (!val) return;
-      const [y, m] = val.split('-');
-      const label = `Tháng ${Number(m)}/${y}`;
-      const clone = document.getElementById('cloneCurrentMonthCheckbox').checked;
-
-      if (appData.months[val]) {
-        appData.currentMonth = val;
-        closeModal('newMonthModal');
-        renderAll();
-        showToast(`Đã chuyển sang ${label}`);
-        return;
-      }
-
-      if (clone) {
-        const copy = JSON.parse(JSON.stringify(getActiveMonthObj()));
-        copy.label = label;
-        copy.dailyExpenses = [];
-        appData.months[val] = copy;
-      } else {
-        appData.months[val] = {
-          label,
-          incomes: [{ id: 'inc_' + Date.now(), name: 'Lương cứng', amount: 8300000, type: 'fixed' }],
-          dailyExpenses: [],
-          expenseCategories: [
-            {
-              id: 'cat_' + Date.now(),
-              name: 'Chi tiêu thiết yếu',
-              color: '#254EDB',
-              open: true,
-              items: [{ id: 'exp_' + Date.now(), name: 'Sinh hoạt phí', amount: 3000000, max: 6000000 }]
-            }
-          ],
-          allocation: { longTerm: 45, shortTerm: 33, emergency: 22 }
-        };
-      }
-
-      appData.currentMonth = val;
-      document.getElementById('dailyDateInput').value = `${val}-01`;
-      saveData();
-      closeModal('newMonthModal');
-      renderAll();
-      showToast(`Đã tạo ${label}`);
-    }
-
-    // =========================================================================
-    // FEATURE 1: CLICK-TO-SELECT MONTH OR YEAR EXCEL REPORT EXPORT (.xlsx)
-    // =========================================================================
-    function openExcelModal() {
-      const keys = Object.keys(appData.months).sort().reverse();
-      if (!selectedExcelMonth || !appData.months[selectedExcelMonth]) {
-        selectedExcelMonth = appData.currentMonth;
-      }
-      const years = [...new Set(keys.map(k => k.split('-')[0]))].sort().reverse();
-      if (!selectedExcelYear || !years.includes(selectedExcelYear)) {
-        selectedExcelYear = appData.currentMonth.split('-')[0];
-      }
-      setExcelFilterMode(excelFilterMode);
-      openModal('excelModal');
-    }
-
-    function setExcelFilterMode(mode) {
-      excelFilterMode = mode;
-      document.getElementById('modeTabMonth').classList.toggle('active', mode === 'month');
-      document.getElementById('modeTabYear').classList.toggle('active', mode === 'year');
-      document.getElementById('optYearlySheetsRow').style.display = mode === 'year' ? 'flex' : 'none';
-
-      const chipsContainer = document.getElementById('excelFilterChips');
-      const labelEl = document.getElementById('excelFilterChipsLabel');
-      chipsContainer.innerHTML = '';
-
-      const keys = Object.keys(appData.months).sort().reverse();
-
-      if (mode === 'month') {
-        labelEl.textContent = 'Bấm chọn tháng cần xuất báo cáo:';
-        keys.forEach(k => {
-          const met = computeMonthMetrics(k);
-          const chip = document.createElement('button');
-          chip.type = 'button';
-          chip.className = 'filter-chip' + (k === selectedExcelMonth ? ' selected' : '');
-          chip.innerHTML = `
-            <span>📅 ${met.label}</span>
-            <small>Thu: ${formatVND(met.totalIncome)} • Dư: ${formatVND(met.netBalance)}</small>
-          `;
-          chip.onclick = () => {
-            selectedExcelMonth = k;
-            setExcelFilterMode('month');
-          };
-          chipsContainer.appendChild(chip);
-        });
-      } else {
-        labelEl.textContent = 'Bấm chọn năm cần xuất báo cáo tổng hợp:';
-        const years = [...new Set(keys.map(k => k.split('-')[0]))].sort().reverse();
-        years.forEach(yr => {
-          const yearMonths = keys.filter(k => k.startsWith(yr + '-'));
-          const totalYrSurplus = yearMonths.reduce((s, mk) => s + computeMonthMetrics(mk).netBalance, 0);
-          const chip = document.createElement('button');
-          chip.type = 'button';
-          chip.className = 'filter-chip' + (yr === selectedExcelYear ? ' selected' : '');
-          chip.innerHTML = `
-            <span>📆 Năm ${yr} (${yearMonths.length} tháng dữ liệu)</span>
-            <small>Tổng tích lũy: ${formatVND(totalYrSurplus)}</small>
-          `;
-          chip.onclick = () => {
-            selectedExcelYear = yr;
-            setExcelFilterMode('year');
-          };
-          chipsContainer.appendChild(chip);
-        });
-      }
-
-      updateExcelPreview();
-    }
-
-    function updateExcelPreview() {
-      const box = document.getElementById('excelPreviewBox');
-      if (excelFilterMode === 'month') {
-        const met = computeMonthMetrics(selectedExcelMonth);
-        const fileName = `BaoCao_ThuChi_${selectedExcelMonth}.xlsx`;
-        box.innerHTML = `
-          <div><strong>File sẽ tải xuống:</strong> <code>${fileName}</code></div>
-          <div style="margin-top:4px; color:var(--text-secondary);">
-            Kỳ báo cáo: <strong>${met.label}</strong> • Tổng thu: <strong>${formatVND(met.totalIncome)}</strong> •
-            Tổng chi: <strong>${formatVND(met.totalExpense)}</strong> • Dư ròng: <strong style="color:var(--accent-emerald);">${formatVND(met.netBalance)}</strong>
-          </div>
-        `;
-      } else {
-        const monthKeys = Object.keys(appData.months)
-          .filter(k => k.startsWith(selectedExcelYear + '-'))
-          .sort();
-        let sumInc = 0, sumExp = 0, sumSur = 0;
-        monthKeys.forEach(k => {
-          const met = computeMonthMetrics(k);
-          sumInc += met.totalIncome;
-          sumExp += met.totalExpense;
-          sumSur += met.netBalance;
-        });
-        const fileName = `BaoCao_ThuChi_Nam_${selectedExcelYear}.xlsx`;
-        box.innerHTML = `
-          <div><strong>File sẽ tải xuống:</strong> <code>${fileName}</code></div>
-          <div style="margin-top:4px; color:var(--text-secondary);">
-            Phạm vi: <strong>Năm ${selectedExcelYear} (${monthKeys.length} tháng)</strong> •
-            Tổng thu: <strong>${formatVND(sumInc)}</strong> • Tổng chi: <strong>${formatVND(sumExp)}</strong> •
-            Tổng tích lũy: <strong style="color:var(--accent-emerald);">${formatVND(sumSur)}</strong>
-          </div>
-        `;
-      }
-    }
-
-    function buildSingleMonthDetailRows(monthKey) {
-      const m = appData.months[monthKey];
-      const met = computeMonthMetrics(monthKey);
-      const cum = computeAllMonthsCumulativeTiers();
-      const rows = [
-        ['BÁO CÁO THU CHI & THÁP THANH KHOẢN - ' + met.label.toUpperCase()],
-        ['Ngày xuất báo cáo:', new Date().toLocaleString('vi-VN')],
-        [],
-        ['1. TỔNG HỢP CHỈ SỐ TÀI CHÍNH (KPI)', 'Giá trị (VNĐ)', 'Tỷ lệ / Ghi chú'],
-        ['Tổng thu nhập thực nhận', met.totalIncome, `Cố định ${met.fixedRatio.toFixed(1)}% / Biến động ${(100 - met.fixedRatio).toFixed(1)}%`],
-        ['  - Thu nhập cố định', met.fixedIncome, 'Lương cứng & phụ cấp cố định'],
-        ['  - Thu nhập biến động', met.variableIncome, 'Hoa hồng / thưởng'],
-        ['Tổng chi tiêu sinh hoạt', met.totalExpense, `Chiếm ${met.expenseRatio.toFixed(1)}% tổng thu (Ngân sách: ${formatVND(met.budgetExpense)} + Hằng ngày: ${formatVND(met.dailyTotalExpense)})`],
-        ['Tiền dư ròng tháng này', met.netBalance, `Tỷ lệ tiết kiệm: ${met.savingsRate.toFixed(1)}%`],
-        []
-      ];
-
-      if (document.getElementById('optIncludePyramid').checked) {
-        rows.push(
-          ['2. PHÂN BỔ THÁP TÀI SẢN THANH KHOẢN 3 TẦNG', 'Tỷ trọng (%)', 'Phân bổ tháng (VNĐ)', 'Tổng cộng dồn các tháng (VNĐ)'],
-          ['Tầng 1: Tích lũy dài hạn', met.alloc.longTerm / 100, met.longTermAmt, cum.totalT1],
-          ['Tầng 2: Tiết kiệm ngắn hạn (1–6 tháng)', met.alloc.shortTerm / 100, met.shortTermAmt, cum.totalT2],
-          ['Tầng 3: Dự phòng khẩn cấp 24/7', met.alloc.emergency / 100, met.emergencyAmt, cum.totalT3],
-          []
-        );
-      }
-
-      if (document.getElementById('optIncludeDetails').checked) {
-        rows.push(['3. CHI TIẾT NGUỒN THU & NGÂN SÁCH THÁNG', 'Phân loại / Danh mục', 'Số tiền (VNĐ)', 'Hạn mức / Tính chất', 'Tỷ trọng (%)']);
-        m.incomes.forEach(inc => {
-          rows.push([
-            inc.name,
-            'Thu nhập',
-            Number(inc.amount) || 0,
-            inc.type === 'fixed' ? 'Cố định' : 'Biến động',
-            met.totalIncome > 0 ? (inc.amount / met.totalIncome) : 0
-          ]);
-        });
-        m.expenseCategories.forEach(cat => {
-          cat.items.forEach(item => {
-            rows.push([
-              item.name,
-              cat.name,
-              Number(item.amount) || 0,
-              `Trần: ${formatVND(item.max || 0)}`,
-              met.totalExpense > 0 ? (item.amount / met.totalExpense) : 0
-            ]);
-          });
-        });
-
-        rows.push([], ['4. NHẬT KÝ CHI TIÊU HẰNG NGÀY', 'Ngày chi', 'Danh mục', 'Số tiền (VNĐ)']);
-        const catMap = {};
-        m.expenseCategories.forEach(c => { catMap[c.id] = c.name; });
-        (m.dailyExpenses || []).forEach(d => {
-          rows.push([d.desc, d.date, catMap[d.categoryId] || 'Khác', Number(d.amount) || 0]);
-        });
-      }
-
-      return rows;
-    }
-
-    function executeExcelExport() {
-      if (typeof XLSX === 'undefined') {
-        showToast('Thư viện Excel đang tải, vui lòng thử lại sau 2 giây.');
-        return;
-      }
-
-      const wb = XLSX.utils.book_new();
-
-      if (excelFilterMode === 'month') {
-        const rows = buildSingleMonthDetailRows(selectedExcelMonth);
-        const ws = XLSX.utils.aoa_to_sheet(rows);
-        ws['!cols'] = [{ wch: 38 }, { wch: 24 }, { wch: 22 }, { wch: 28 }, { wch: 16 }];
-        XLSX.utils.book_append_sheet(wb, ws, `BaoCao_${selectedExcelMonth}`);
-        XLSX.writeFile(wb, `BaoCao_ThuChi_${selectedExcelMonth}.xlsx`);
-        showToast(`Đã xuất file BaoCao_ThuChi_${selectedExcelMonth}.xlsx`);
-      } else {
-        const monthKeys = Object.keys(appData.months)
-          .filter(k => k.startsWith(selectedExcelYear + '-'))
-          .sort();
-
-        const annualRows = [
-          [`BÁO CÁO TỔNG HỢP THU CHI & CỘNG DỒN 3 TẦNG NĂM ${selectedExcelYear}`],
-          ['Ngày xuất báo cáo:', new Date().toLocaleString('vi-VN')],
-          [],
-          [
-            'Kỳ / Tháng',
-            'Thu Cố Định (VNĐ)',
-            'Thu Biến Động (VNĐ)',
-            'Tổng Thu Nhập (VNĐ)',
-            'Tổng Chi Tiêu (VNĐ)',
-            'Dư Ròng Tháng (VNĐ)',
-            'Tỷ Lệ Tiết Kiệm (%)',
-            'Tầng 1: Dài Hạn (VNĐ)',
-            'Tầng 2: Ngắn Hạn (VNĐ)',
-            'Tầng 3: Dự Phòng (VNĐ)'
-          ]
-        ];
-
-        let totFixed = 0, totVar = 0, totInc = 0, totExp = 0, totSur = 0, totT1 = 0, totT2 = 0, totT3 = 0;
-
-        monthKeys.forEach(k => {
-          const met = computeMonthMetrics(k);
-          totFixed += met.fixedIncome;
-          totVar += met.variableIncome;
-          totInc += met.totalIncome;
-          totExp += met.totalExpense;
-          totSur += met.netBalance;
-          totT1 += met.longTermAmt;
-          totT2 += met.shortTermAmt;
-          totT3 += met.emergencyAmt;
-
-          annualRows.push([
-            met.label,
-            met.fixedIncome,
-            met.variableIncome,
-            met.totalIncome,
-            met.totalExpense,
-            met.netBalance,
-            Number((met.savingsRate / 100).toFixed(4)),
-            met.longTermAmt,
-            met.shortTermAmt,
-            met.emergencyAmt
-          ]);
-        });
-
-        annualRows.push([
-          `TỔNG CỘNG NĂM ${selectedExcelYear}`,
-          totFixed,
-          totVar,
-          totInc,
-          totExp,
-          totSur,
-          totInc > 0 ? Number((totSur / totInc).toFixed(4)) : 0,
-          totT1,
-          totT2,
-          totT3
-        ]);
-
-        const wsYear = XLSX.utils.aoa_to_sheet(annualRows);
-        wsYear['!cols'] = [
-          { wch: 22 }, { wch: 18 }, { wch: 18 }, { wch: 20 }, { wch: 20 },
-          { wch: 20 }, { wch: 18 }, { wch: 24 }, { wch: 22 }, { wch: 22 }
-        ];
-        XLSX.utils.book_append_sheet(wb, wsYear, `TongHop_Nam_${selectedExcelYear}`);
-
-        if (document.getElementById('optSplitMonthlySheets').checked) {
-          monthKeys.forEach(k => {
-            const mRows = buildSingleMonthDetailRows(k);
-            const wsM = XLSX.utils.aoa_to_sheet(mRows);
-            wsM['!cols'] = [{ wch: 36 }, { wch: 24 }, { wch: 20 }, { wch: 28 }, { wch: 14 }];
-            XLSX.utils.book_append_sheet(wb, wsM, `Thang_${k}`);
-          });
-        }
-
-        XLSX.writeFile(wb, `BaoCao_ThuChi_Nam_${selectedExcelYear}.xlsx`);
-        showToast(`Đã xuất file BaoCao_ThuChi_Nam_${selectedExcelYear}.xlsx`);
-      }
-
-      closeModal('excelModal');
-    }
-
-    // =========================================================================
-    // FEATURE 2: GEMINI AI FINANCIAL ANALYST & DIAGNOSTIC ENGINE
-    // =========================================================================
-    function scrollToGeminiSection() {
-      document.getElementById('geminiAnalystSection').scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function saveGeminiApiKey(val) {
-      localStorage.setItem(AI_KEY_STORAGE, val.trim());
-      showToast('Đã lưu Gemini API Key trên trình duyệt');
-    }
-
-    function buildFinancialPromptForGemini() {
-      const scope = document.getElementById('aiScopeSelect').value;
-      const cum = computeAllMonthsCumulativeTiers();
-
-      if (scope === 'month') {
-        const m = getActiveMonthObj();
-        const met = computeMonthMetrics(appData.currentMonth);
-        const emergencyMonths = met.totalExpense > 0 ? cum.totalT3 / met.totalExpense : 0;
-
-        const catLines = m.expenseCategories.map(c => {
-          const baseSum = c.items.reduce((s, it) => s + (Number(it.amount) || 0), 0);
-          const dailySum = getDailyTotalByCategory(m, c.id);
-          return `- ${c.name}: ${formatVND(baseSum + dailySum)} (Ngân sách: ${formatVND(baseSum)}, Chi hằng ngày: ${formatVND(dailySum)})`;
-        }).join('\n');
-
-        const dailyRecent = (m.dailyExpenses || []).slice(-10).map(d => `${d.date}: ${d.desc} (${formatVND(d.amount)})`).join('; ');
-
-        return `Bạn là chuyên gia hoạch định tài chính cá nhân tại Việt Nam. Hãy phân tích dữ liệu thu chi và tháp tài sản thanh khoản kỳ ${met.label} của tôi dưới đây bằng tiếng Việt:
-
-1. THU NHẬP (${formatVND(met.totalIncome)}):
-- Thu cố định: ${formatVND(met.fixedIncome)} (${met.fixedRatio.toFixed(1)}%)
-- Thu biến động: ${formatVND(met.variableIncome)} (${(100 - met.fixedRatio).toFixed(1)}%)
-
-2. CHI TIÊU SINH HOẠT (${formatVND(met.totalExpense)} - chiếm ${met.expenseRatio.toFixed(1)}% tổng thu, ${met.fixedCoverage.toFixed(1)}% thu cố định):
-${catLines}
-- Giao dịch chi hằng ngày gần đây: ${dailyRecent || 'Chưa ghi nhận'}
-
-3. TÍCH LŨY & THÁP THANH KHOẢN 3 TẦNG CỘNG DỒN (Tiền dư ròng tháng: ${formatVND(met.netBalance)} - Tỷ lệ tiết kiệm ${met.savingsRate.toFixed(1)}%):
-- Tầng 1 (Tích lũy dài hạn - ${met.alloc.longTerm}%): +${formatVND(met.longTermAmt)}/tháng | Tổng cộng dồn: ${formatVND(cum.totalT1)}.
-- Tầng 2 (Tiết kiệm ngắn hạn 1-6 tháng - ${met.alloc.shortTerm}%): +${formatVND(met.shortTermAmt)}/tháng | Tổng cộng dồn: ${formatVND(cum.totalT2)}.
-- Tầng 3 (Dự phòng khẩn cấp 24/7 - ${met.alloc.emergency}%): +${formatVND(met.emergencyAmt)}/tháng | Tổng cộng dồn: ${formatVND(cum.totalT3)} (đáp ứng ${emergencyMonths.toFixed(1)} tháng chi tiêu sinh hoạt).
-
-Hãy trình bày ngắn gọn, rõ ràng theo 4 phần:
-1. Chấm điểm sức khỏe tài chính (thang 10) & Đánh giá cấu trúc dòng tiền.
-2. Điểm mạnh & Điểm nghẽn trong chi tiêu hằng ngày và ngân sách tháng.
-3. Đánh giá lộ trình đạt quỹ dự phòng an toàn (3-6 tháng chi tiêu) & tốc độ cộng dồn 3 tầng.
-4. 3 hành động cụ thể nên áp dụng ngay tháng tới.`;
-      } else {
-        const yr = appData.currentMonth.split('-')[0];
-        const keys = Object.keys(appData.months).filter(k => k.startsWith(yr + '-')).sort();
-        const lines = keys.map(k => {
-          const met = computeMonthMetrics(k);
-          return `- ${met.label}: Thu ${formatVND(met.totalIncome)} | Chi ${formatVND(met.totalExpense)} | Dư ${formatVND(met.netBalance)} (${met.savingsRate.toFixed(1)}%)`;
-        }).join('\n');
-
-        return `Bạn là chuyên gia tài chính cá nhân tại Việt Nam. Hãy phân tích xu hướng dữ liệu thu chi và tổng tài sản 3 tầng cộng dồn năm ${yr} của tôi (${keys.length} tháng dữ liệu):
-
-DỮ LIỆU CÁC THÁNG NĂM ${yr}:
-${lines}
-
-TỔNG TÀI SẢN 3 TẦNG CỘNG DỒN HIỆN TẠI:
-- Tầng 1 (Dài hạn): ${formatVND(cum.totalT1)}
-- Tầng 2 (Ngắn hạn): ${formatVND(cum.totalT2)}
-- Tầng 3 (Dự phòng khẩn cấp): ${formatVND(cum.totalT3)}
-- Tổng tài sản 3 tầng: ${formatVND(cum.grandTotalWealth)}
-
-Hãy phân tích xu hướng thu chi, hiệu quả tích lũy và 3 đề xuất tối ưu cho năm tiếp theo.`;
-      }
-    }
-
-    function refreshDiagnosticsAndPrompt() {
-      const met = computeMonthMetrics(appData.currentMonth);
-      const cum = computeAllMonthsCumulativeTiers();
-      const emergencyMonths = met.totalExpense > 0 ? cum.totalT3 / met.totalExpense : 0;
-      const grid = document.getElementById('instantDiagnosticsGrid');
-
-      let savStatus = 'Đạt chuẩn ≥ 25%';
-      let savColor = 'var(--accent-emerald)';
-      if (met.savingsRate < 15) {
-        savStatus = 'Dưới 15%';
-        savColor = 'var(--accent-rose)';
-      } else if (met.savingsRate < 25) {
-        savStatus = 'Khá (15–25%)';
-        savColor = 'var(--accent-amber)';
-      }
-
-      const targetEmergency3M = met.totalExpense * 3;
-      const gapEmergency = Math.max(0, targetEmergency3M - cum.totalT3);
-      const monthsToGoal = met.emergencyAmt > 0 ? Math.ceil(gapEmergency / met.emergencyAmt) : '∞';
-      const fixedSafe = met.totalExpense <= met.fixedIncome;
-
-      grid.innerHTML = `
-        <div class="diag-item">
-          <div class="diag-item-title">TỶ LỆ TÍCH LŨY RÒNG</div>
-          <div class="diag-item-val" style="color:${savColor};">${met.savingsRate.toFixed(1)}% • ${savStatus}</div>
-          <div class="diag-item-desc">Dư ${formatVND(met.netBalance)} / tháng</div>
-        </div>
-        <div class="diag-item">
-          <div class="diag-item-title">ĐỆM DỰ PHÒNG CỘNG DỒN</div>
-          <div class="diag-item-val">${emergencyMonths.toFixed(1)} / 3.0 tháng chi</div>
-          <div class="diag-item-desc">${gapEmergency > 0 ? `Cần thêm ${formatVND(gapEmergency)} (~${monthsToGoal} tháng)` : 'Đã đạt mốc an toàn 3 tháng!'}</div>
-        </div>
-        <div class="diag-item">
-          <div class="diag-item-title">ĐỘ AN TOÀN LƯƠNG CỨNG</div>
-          <div class="diag-item-val" style="color:${fixedSafe ? 'var(--accent-emerald)' : 'var(--accent-rose)'};">
-            ${fixedSafe ? 'An toàn (Chi < Thu cố định)' : 'Vượt thu cố định'}
-          </div>
-          <div class="diag-item-desc">Chi chiếm ${met.fixedCoverage.toFixed(1)}% lương cứng</div>
-        </div>
-      `;
-
-      const savedKey = localStorage.getItem(AI_KEY_STORAGE) || '';
-      if (savedKey && !document.getElementById('geminiApiKeyInput').value) {
-        document.getElementById('geminiApiKeyInput').value = savedKey;
-      }
-    }
-
-    function copyGeminiPrompt() {
-      const promptText = buildFinancialPromptForGemini();
-      navigator.clipboard.writeText(promptText).then(() => {
-        showToast('Đã sao chép Prompt phân tích! Bạn có thể dán trực tiếp vào Gemini.');
-      });
-    }
-
-    function simpleMarkdownToHtml(md) {
-      let html = escapeHtml(md);
-      html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
-      html = html.replace(/^## (.*$)/gim, '<h3>$1</h3>');
-      html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-      html = html.replace(/^\* (.*$)/gim, '<li>$1</li>');
-      html = html.replace(/^- (.*$)/gim, '<li>$1</li>');
-      html = html.replace(/(<li>.*<\/li>)/gms, '<ul>$1</ul>');
-      html = html.replace(/<\/ul>\s*<ul>/g, '');
-      html = html.replace(/\n\n/g, '<br/><br/>');
-      html = html.replace(/\n/g, '<br/>');
-      return html;
-    }
-
-    async function runGeminiAIAnalysis() {
-      const apiKey = document.getElementById('geminiApiKeyInput').value.trim() || localStorage.getItem(AI_KEY_STORAGE);
-      const outputBox = document.getElementById('geminiOutputBox');
-      const btn = document.getElementById('runGeminiBtn');
-
-      if (!apiKey) {
-        copyGeminiPrompt();
-        outputBox.innerHTML = `
-          <div style="padding:8px; background:var(--amber-soft); border:1px solid #FDE68A; border-radius:10px; color:#92400E;">
-            <strong>Chưa nhập Gemini API Key:</strong> Mình đã tự động <strong>sao chép toàn bộ Prompt phân tích số liệu</strong> vào bộ nhớ tạm của bạn. Bạn chỉ cần mở tab Gemini và nhấn <code>Ctrl + V</code> để nhận phân tích ngay!
-          </div>
-        `;
-        return;
-      }
-
-      const model = document.getElementById('geminiModelSelect').value || 'gemini-2.5-flash';
-      const promptText = buildFinancialPromptForGemini();
-
-      btn.disabled = true;
-      btn.textContent = '⏳ Đang phân tích...';
-      outputBox.innerHTML = `<div style="color:var(--ai-indigo); font-weight:600;">✨ Gemini AI đang tổng hợp dòng tiền và 3 tầng tích lũy...</div>`;
-
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: promptText }] }],
-            generationConfig: { temperature: 0.4 }
-          })
-        });
-
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error?.message || 'Lỗi kết nối Gemini API');
-        }
-
-        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Không nhận được phản hồi từ Gemini.';
-        outputBox.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid var(--border);">
-            <span class="badge badge-ai">✨ ${model}</span>
-            <small style="color:var(--text-muted);">${new Date().toLocaleTimeString('vi-VN')}</small>
-          </div>
-          <div>${simpleMarkdownToHtml(reply)}</div>
-        `;
-        showToast('Gemini AI đã phân tích xong!');
-      } catch (err) {
-        outputBox.innerHTML = `
-          <div style="color:var(--accent-rose); font-weight:600;">
-            Không thể gọi Gemini API: ${escapeHtml(err.message)}
-          </div>
-        `;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '✨ Phân tích ngay bằng Gemini AI';
-      }
-    }
-
-    // =========================================================================
-    // GOOGLE DRIVE SYNC & JSON BACKUP
-    // =========================================================================
-    function openDriveModal() {
-      document.getElementById('currentOriginLabel').textContent = window.location.origin;
-      const input = document.getElementById('driveClientIdInput');
-      const btn = document.getElementById('toggleClientIdVisibilityBtn');
-      input.value = appData.driveSettings?.clientId || '';
-      input.type = 'password';
-      if (btn) btn.textContent = '👁️';
-      openModal('driveModal');
-    }
-
-    function toggleClientIdVisibility() {
-      const input = document.getElementById('driveClientIdInput');
-      const btn = document.getElementById('toggleClientIdVisibilityBtn');
-      if (!input) return;
-      const isHidden = input.type === 'password';
-      input.type = isHidden ? 'text' : 'password';
-      if (btn) btn.textContent = isHidden ? '🙈' : '👁️';
-    }
-
-    function copyOrigin() {
-      navigator.clipboard.writeText(window.location.origin);
-      showToast('Đã sao chép Origin: ' + window.location.origin);
-    }
-
-    function saveDriveClientId(val) {
-      const cleaned = String(val || '').trim();
-      appData.driveSettings = appData.driveSettings || {};
-      if (cleaned) {
-        appData.driveSettings.clientId = cleaned;
-      } else if (document.getElementById('driveClientIdInput')?.value === '') {
-        appData.driveSettings.clientId = '';
-      }
-      saveData();
-    }
-
-    function toggleAutoSync(checked) {
-      appData.driveSettings = appData.driveSettings || {};
-      appData.driveSettings.autoSync = checked;
-      saveData();
-      showToast(checked ? 'Đã bật tự động đồng bộ Drive' : 'Đã tắt tự động đồng bộ Drive');
-    }
-
-    function setDriveStatus(state, text) {
-      const dot = document.getElementById('driveDot');
-      const label = document.getElementById('driveStatusText');
-      dot.className = 'status-dot' + (state ? ' ' + state : '');
-      label.textContent = text;
-    }
-
-    function connectGoogleDrive(silent = false) {
-      const clientId = document.getElementById('driveClientIdInput').value.trim() || appData.driveSettings?.clientId;
-      if (!clientId) {
-        showToast('Vui lòng nhập Google OAuth Client ID trước.');
-        return;
-      }
-      if (typeof google === 'undefined' || !google.accounts?.oauth2) {
-        showToast('Thư viện Google Identity chưa sẵn sàng, vui lòng kiểm tra mạng.');
-        return;
-      }
-
-      saveDriveClientId(clientId);
-      tokenClient = google.accounts.oauth2.initTokenClient({
-        client_id: clientId,
-        scope: DRIVE_SCOPE,
-        callback: async (resp) => {
-          if (resp.error) {
-            if (!silent) showToast('Lỗi đăng nhập Drive: ' + resp.error);
-            return;
-          }
-          accessToken = resp.access_token;
-          document.getElementById('btnPushDrive').disabled = false;
-          document.getElementById('btnPullDrive').disabled = false;
-          setDriveStatus('connected', 'Đã kết nối Google Drive • Đang kiểm tra file...');
-          await findOrSyncDriveFile();
-        }
-      });
-
-      tokenClient.requestAccessToken({ prompt: silent ? '' : 'consent' });
-    }
-
-    async function findOrSyncDriveFile() {
-      if (!accessToken) return;
-      try {
-        const q = encodeURIComponent(`name='${DRIVE_FILE_NAME}' and trashed=false`);
-        const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)`, {
-          headers: { Authorization: `Bearer ${accessToken}` }
-        });
-        const data = await res.json();
-        if (data.files && data.files.length > 0) {
-          driveFileId = data.files[0].id;
-          const modTime = new Date(data.files[0].modifiedTime).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-          setDriveStatus('connected', `Đã kết nối Drive (${DRIVE_FILE_NAME} • cập nhật ${modTime})`);
-          showToast('Đã kết nối Google Drive thành công!');
-        } else {
-          await saveToGoogleDrive(false);
-        }
-      } catch (e) {
-        setDriveStatus('', 'Lỗi kết nối Drive: ' + e.message);
-      }
-    }
-
-    async function saveToGoogleDrive(isAuto = false) {
-      if (!accessToken) return;
-      setDriveStatus('syncing', 'Đang đồng bộ lên Google Drive...');
-      appData.driveSettings.lastSyncTime = new Date().toISOString();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-
-      const metadata = {
-        name: DRIVE_FILE_NAME,
-        mimeType: 'application/json'
-      };
-      const fileContent = JSON.stringify(appData, null, 2);
-      const boundary = '-------314159265358979323846';
-      const body =
-        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
-        `--${boundary}\r\nContent-Type: application/json\r\n\r\n${fileContent}\r\n` +
-        `--${boundary}--`;
-
-      try {
-        const url = driveFileId
-          ? `https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=multipart`
-          : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`;
-        const method = driveFileId ? 'PATCH' : 'POST';
-
-        const res = await fetch(url, {
-          method,
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            'Content-Type': `multipart/related; boundary=${boundary}`
-          },
-          body
-        });
-        const result = await res.json();
-        if (result.id) driveFileId = result.id;
-
-        const nowStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-        setDriveStatus('connected', `Đã đồng bộ Google Drive lúc ${nowStr}`);
-        if (!isAuto) showToast('Đã lưu dữ liệu lên Google Drive!');
-      } catch (e) {
-        setDriveStatus('', 'Lỗi lưu Drive: ' + e.message);
-      }
-    }
-
-    async function loadFromGoogleDrive() {
-      if (!accessToken) return;
-      if (!driveFileId) {
-        await findOrSyncDriveFile();
-        if (!driveFileId) return;
-      }
-      setDriveStatus('syncing', 'Đang tải dữ liệu từ Google Drive...');
-      try {
-        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`, {
-          headers: { Authorization: `Bearer ${accessToken}` }
-        });
-        const remoteData = await res.json();
-        if (remoteData && remoteData.months) {
-          if (typeof remoteData.longTermInitialBalance === 'undefined') remoteData.longTermInitialBalance = 0;
-          if (typeof remoteData.shortTermInitialBalance === 'undefined') remoteData.shortTermInitialBalance = 0;
-          if (typeof remoteData.syncDailyToCategory === 'undefined') remoteData.syncDailyToCategory = true;
-          appData = remoteData;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-          renderAll();
-          const nowStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-          setDriveStatus('connected', `Đã tải từ Drive lúc ${nowStr}`);
-          showToast('Đã đồng bộ dữ liệu mới nhất từ Google Drive!');
-        }
-      } catch (e) {
-        setDriveStatus('', 'Lỗi tải từ Drive: ' + e.message);
-      }
-    }
-
-    function exportJsonFile() {
-      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `ThuChi_ThanhKhoan_${appData.currentMonth}.json`;
-      a.click();
-      showToast('Đã xuất file sao lưu .JSON');
-    }
-
-    function importJsonFile(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const imported = JSON.parse(e.target.result);
-          if (!imported.months) throw new Error('File JSON không đúng định dạng.');
-          if (typeof imported.longTermInitialBalance === 'undefined') imported.longTermInitialBalance = 0;
-          if (typeof imported.shortTermInitialBalance === 'undefined') imported.shortTermInitialBalance = 0;
-          appData = imported;
-          saveData();
-          renderAll();
-          showToast('Đã khôi phục dữ liệu từ file .JSON!');
-        } catch (err) {
-          showToast('Lỗi đọc file: ' + err.message);
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    // Modal Helpers
-    function openModal(id) {
-      document.getElementById(id).classList.add('open');
-    }
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
-
-    // Initialize on Load
-    window.addEventListener('DOMContentLoaded', () => {
-      renderAll();
-    });
-  </script>
+  <!-- Liên kết file JavaScript chức năng riêng biệt -->
+  <script src="app.js"></script>
 </body>
 </html>
