@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quản Lý Thu Chi cùng Komi — Luminous Blue</title>
+  <title>Quản Lý Thu Chi & Tháp Thanh Khoản 2027 — Luminous Blue</title>
   <!-- Google Identity Services for Google Drive Sync -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <!-- SheetJS for Real Multi-Sheet .xlsx Excel Export -->
@@ -402,7 +402,7 @@
       .income-row { grid-template-columns: 1fr 1fr; }
     }
 
-    input[type="text"], input[type="number"], input[type="date"], input[type="password"], select.input-clean, textarea.input-clean {
+    input[type="text"], input[type="password"], input[type="number"], input[type="date"], input[type="month"], select.input-clean, textarea.input-clean {
       width: 100%;
       padding: 7px 10px;
       border: 1px solid var(--border-strong);
@@ -417,6 +417,12 @@
     input:focus, select.input-clean:focus, textarea.input-clean:focus {
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(37, 78, 219, 0.12);
+    }
+
+    .secret-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .money-input {
@@ -1106,7 +1112,7 @@
       <div class="brand">
         <div class="brand-icon">💎</div>
         <div>
-          <h1>Quản Lý Thu Chi Cùng Komi</h1>
+          <h1>Quản Lý Thu Chi & Tháp Thanh Khoản 2027</h1>
           <div class="brand-sub">
             <span class="status-dot" id="driveDot"></span>
             <span id="driveStatusText">Lưu cục bộ trên trình duyệt • Sẵn sàng đồng bộ Drive</span>
@@ -1187,7 +1193,7 @@
       </div>
 
       <div class="strategy-banner">
-        <span>🎯 <strong>Nguyên tắc neo dòng tiền:</strong> Khóa tổng chi tiêu sinh hoạt dưới mức thu nhập cố định, dồn 100% phần dư &amp; hoa hồng vào 3 tầng tích lũy cộng dồn.</span>
+        <span>🎯 <strong>Nguyên tắc neo dòng tiền:</strong> Khóa tổng chi tiêu sinh hoạt dưới mức thu nhập cố định, dồn 100% phần dư & hoa hồng vào 3 tầng tích lũy cộng dồn.</span>
       </div>
 
       <div class="income-grid-horizontal" id="incomeList"></div>
@@ -1269,7 +1275,7 @@
         <!-- Monthly Expense Categories & Limits Card -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">🧾 Ngân Sách &amp; Hạn Mức Chi Tiêu Tháng</div>
+            <div class="card-title">🧾 Ngân Sách & Hạn Mức Chi Tiêu Tháng</div>
             <button class="btn btn-outline btn-sm" onclick="addExpenseCategory()">+ Thêm nhóm chi</button>
           </div>
 
@@ -1384,7 +1390,7 @@
           <!-- AI Analysis Result Box -->
           <div class="ai-output-box" id="geminiOutputBox">
             <div style="color:var(--text-secondary);">
-              <strong>Sẵn sàng phân tích dòng tiền &amp; 3 tầng tích lũy:</strong>
+              <strong>Sẵn sàng phân tích dòng tiền & 3 tầng tích lũy:</strong>
               <ul style="margin-top:6px;">
                 <li>Dán <strong>Gemini API Key</strong> vào ô trên và bấm <strong>✨ Phân tích ngay</strong> để nhận đánh giá chi tiết từng khoản chi hằng ngày và lộ trình đạt quỹ dự phòng 3–6 tháng.</li>
                 <li>Hoặc bấm <strong>📋 Copy Prompt</strong> để dán trực tiếp vào khung chat Gemini!</li>
@@ -1401,7 +1407,7 @@
     <div class="modal">
       <div class="modal-head">
         <h2>📊 Xuất Báo Cáo Excel (.xlsx)</h2>
-        <button class="modal-close" onclick="closeModal('excelModal')">&times;</button>
+        <button class="modal-close" onclick="closeModal('excelModal')">×</button>
       </div>
       <div class="modal-body">
         <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">
@@ -1430,11 +1436,11 @@
         <div class="checkbox-list">
           <label class="checkbox-item">
             <input type="checkbox" id="optIncludeDetails" checked onchange="updateExcelPreview()" />
-            <span>Chi tiết nguồn thu, ngân sách tháng &amp; nhật ký chi hằng ngày</span>
+            <span>Chi tiết nguồn thu, ngân sách tháng & nhật ký chi hằng ngày</span>
           </label>
           <label class="checkbox-item">
             <input type="checkbox" id="optIncludePyramid" checked onchange="updateExcelPreview()" />
-            <span>Phân bổ Tháp Thanh Khoản 3 tầng &amp; Tổng cộng dồn</span>
+            <span>Phân bổ Tháp Thanh Khoản 3 tầng & Tổng cộng dồn</span>
           </label>
           <label class="checkbox-item" id="optYearlySheetsRow" style="display:none;">
             <input type="checkbox" id="optSplitMonthlySheets" checked onchange="updateExcelPreview()" />
@@ -1456,8 +1462,8 @@
   <div class="modal-backdrop" id="driveModal">
     <div class="modal">
       <div class="modal-head">
-        <h2>☁️ Đồng Bộ Google Drive &amp; Sao Lưu</h2>
-        <button class="modal-close" onclick="closeModal('driveModal')">&times;</button>
+        <h2>☁️ Đồng Bộ Google Drive & Sao Lưu</h2>
+        <button class="modal-close" onclick="closeModal('driveModal')">×</button>
       </div>
       <div class="modal-body">
         <div style="background:var(--primary-soft); border:1px solid var(--primary-border); border-radius:10px; padding:12px; font-size:12.5px; margin-bottom:14px;">
@@ -1471,7 +1477,23 @@
         </div>
 
         <label style="display:block; font-size:12.5px; font-weight:700; margin-bottom:6px;">Google OAuth 2.0 Client ID (Web application)</label>
-        <input type="text" id="driveClientIdInput" placeholder="473970938030-xxxx.apps.googleusercontent.com" onchange="saveDriveClientId(this.value)" />
+        <div class="secret-input-wrap">
+          <input
+            type="password"
+            id="driveClientIdInput"
+            autocomplete="off"
+            placeholder="473970938030-xxxx.apps.googleusercontent.com"
+            onchange="saveDriveClientId(this.value)"
+            onblur="saveDriveClientId(this.value)"
+          />
+          <button
+            type="button"
+            class="btn btn-outline btn-sm"
+            id="toggleClientIdVisibilityBtn"
+            onclick="toggleClientIdVisibility()"
+            title="Hiện / Ẩn Client ID"
+          >👁️</button>
+        </div>
 
         <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
           <button class="btn btn-primary" onclick="connectGoogleDrive(false)">🔗 Kết nối Google Drive</button>
@@ -1506,14 +1528,14 @@
     <div class="modal" style="max-width:420px;">
       <div class="modal-head">
         <h2>📅 Tạo Kỳ Thu Chi Tháng Mới</h2>
-        <button class="modal-close" onclick="closeModal('newMonthModal')">&times;</button>
+        <button class="modal-close" onclick="closeModal('newMonthModal')">×</button>
       </div>
       <div class="modal-body">
         <label style="display:block; font-size:13px; font-weight:700; margin-bottom:6px;">Chọn tháng / năm:</label>
         <input type="month" id="newMonthPicker" class="input-clean" />
         <label class="checkbox-item" style="margin-top:12px;">
           <input type="checkbox" id="cloneCurrentMonthCheckbox" checked />
-          <span>Sao chép cấu trúc thu nhập, danh mục chi &amp; tỷ lệ tháp từ tháng hiện tại</span>
+          <span>Sao chép cấu trúc thu nhập, danh mục chi & tỷ lệ tháp từ tháng hiện tại</span>
         </label>
       </div>
       <div class="modal-foot">
@@ -1910,7 +1932,13 @@
 
       // Drive modal state sync
       document.getElementById('currentOriginLabel').textContent = window.location.origin;
-      document.getElementById('driveClientIdInput').value = appData.driveSettings?.clientId || '';
+      const clientIdInput = document.getElementById('driveClientIdInput');
+      if (clientIdInput) {
+        clientIdInput.value = appData.driveSettings?.clientId || '';
+        clientIdInput.type = 'password';
+      }
+      const toggleBtn = document.getElementById('toggleClientIdVisibilityBtn');
+      if (toggleBtn) toggleBtn.textContent = '👁️';
       document.getElementById('autoSyncCheckbox').checked = Boolean(appData.driveSettings?.autoSync);
 
       refreshDiagnosticsAndPrompt();
@@ -1932,7 +1960,6 @@
       const activeFilterDate = document.getElementById('dailyFilterDate').value;
       const filterCat = document.getElementById('dailyFilterCat').value;
 
-      // Sum spending per day of the active month
       const dayTotals = new Array(daysInMonth + 1).fill(0);
       (monthObj.dailyExpenses || []).forEach(item => {
         if (!item.date || !item.date.startsWith(appData.currentMonth + '-')) return;
@@ -2126,10 +2153,10 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
     }
 
     function renderMonthSelect() {
@@ -2788,7 +2815,21 @@ Hãy phân tích xu hướng thu chi, hiệu quả tích lũy và 3 đề xuất
     // =========================================================================
     function openDriveModal() {
       document.getElementById('currentOriginLabel').textContent = window.location.origin;
+      const input = document.getElementById('driveClientIdInput');
+      const btn = document.getElementById('toggleClientIdVisibilityBtn');
+      input.value = appData.driveSettings?.clientId || '';
+      input.type = 'password';
+      if (btn) btn.textContent = '👁️';
       openModal('driveModal');
+    }
+
+    function toggleClientIdVisibility() {
+      const input = document.getElementById('driveClientIdInput');
+      const btn = document.getElementById('toggleClientIdVisibilityBtn');
+      if (!input) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      if (btn) btn.textContent = isHidden ? '🙈' : '👁️';
     }
 
     function copyOrigin() {
@@ -2797,8 +2838,13 @@ Hãy phân tích xu hướng thu chi, hiệu quả tích lũy và 3 đề xuất
     }
 
     function saveDriveClientId(val) {
+      const cleaned = String(val || '').trim();
       appData.driveSettings = appData.driveSettings || {};
-      appData.driveSettings.clientId = val.trim();
+      if (cleaned) {
+        appData.driveSettings.clientId = cleaned;
+      } else if (document.getElementById('driveClientIdInput')?.value === '') {
+        appData.driveSettings.clientId = '';
+      }
       saveData();
     }
 
