@@ -1,21 +1,21 @@
 /**
  * CẤU HÌNH HỆ THỐNG (CHỈ ADMIN CÀI ĐẶT 1 LẦN)
+ * Lưu ý bảo mật: Không lưu ADMIN_EMAIL tại file công khai này.
+ * Quyền Admin được xác thực hoàn toàn phía máy chủ Google Apps Script (Code.gs).
  */
 const APP_CONFIG = {
   // 1. Google OAuth 2.0 Client ID (tạo tại Google Cloud Console, thêm domain GitHub Pages vào Authorized JavaScript origins)
-  GOOGLE_CLIENT_ID: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
+  GOOGLE_CLIENT_ID: "473970938030-01bgjmdirir7n1nvqcv7c0jnds8c24p3.apps.googleusercontent.com",
 
-  // 2. Email Gmail của Admin (tài khoản duy nhất thấy nút Quản lý Drive Admin)
-  ADMIN_EMAIL: "admin_cua_ban@gmail.com",
-
-  // 3. URL Web App sau khi deploy file Code.gs trên Google Apps Script của Admin
+  // 2. URL Web App sau khi deploy file Code.gs trên Google Apps Script của Admin
   GAS_WEBAPP_URL: "https://script.google.com/macros/s/YOUR_DEPLOYED_SCRIPT_ID/exec"
 };
 
 const SESSION_USER_KEY = 'fin_google_user_session_v1';
 const AI_KEY_STORAGE = 'fin_gemini_api_key_v1';
 
-let currentUser = null; // { email, name, picture, sub, idToken }
+let currentUser = null; // { email, name, picture, sub, idToken, isAdmin }
+let isCurrentUserAdmin = false;
 let appData = null;
 let autoSyncTimer = null;
 
@@ -66,7 +66,7 @@ function initGoogleSignIn() {
 
 async function handleGoogleCredentialResponse(response) {
   const errEl = document.getElementById('loginErrorMsg');
-  errEl.style.display = 'none';
+  if (errEl) errEl.style.display = 'none';
 
   try {
     const idToken = response.credential;
@@ -77,20 +77,37 @@ async function handleGoogleCredentialResponse(response) {
       name: payload.name || payload.email.split('@')[0],
       picture: payload.picture || '',
       sub: payload.sub,
-      idToken: idToken
+      idToken: idToken,
+      isAdmin: false
     };
+    isCurrentUserAdmin = false;
 
     sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify(currentUser));
     await enterAuthenticatedApp();
   } catch (err) {
-    errEl.textContent = 'Đăng nhập Google thất bại: ' + err.message;
-    errEl.style.display = 'block';
+    if (errEl) {
+      errEl.textContent = 'Đăng nhập Google thất bại: ' + err.message;
+      errEl.style.display = 'block';
+    }
   }
 }
 
 function isAdminUser() {
-  if (!currentUser?.email) return false;
-  return currentUser.email.trim().toLowerCase() === APP_CONFIG.ADMIN_EMAIL.trim().toLowerCase();
+  return isCurrentUserAdmin === true;
+}
+
+function updateAdminUIState() {
+  const adminBtn = document.getElementById('adminPanelBtn');
+  const roleBadge = document.getElementById('userRoleBadge');
+  if (!adminBtn || !roleBadge) return;
+
+  if (isAdminUser()) {
+    adminBtn.style.display = 'inline-flex';
+    roleBadge.style.display = 'inline-block';
+  } else {
+    adminBtn.style.display = 'none';
+    roleBadge.style.display = 'none';
+  }
 }
 
 async function enterAuthenticatedApp() {
@@ -103,16 +120,9 @@ async function enterAuthenticatedApp() {
   document.getElementById('userAvatar').src =
     currentUser.picture || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.name)}&background=254EDB&color=fff`;
 
-  // Phân quyền hiển thị: Chỉ Admin mới thấy nút quản lý Drive Admin
-  const adminBtn = document.getElementById('adminPanelBtn');
-  const roleBadge = document.getElementById('userRoleBadge');
-  if (isAdminUser()) {
-    adminBtn.style.display = 'inline-flex';
-    roleBadge.style.display = 'inline-block';
-  } else {
-    adminBtn.style.display = 'none';
-    roleBadge.style.display = 'none';
-  }
+  // Cập nhật trạng thái nút Admin (sẽ được xác nhận lại từ server sau khi sync)
+  isCurrentUserAdmin = Boolean(currentUser.isAdmin);
+  updateAdminUIState();
 
   // Nạp dữ liệu cục bộ tạm thời của riêng user này trong lúc chờ đồng bộ từ Drive Admin
   appData = loadLocalUserCache(currentUser.email);
@@ -125,10 +135,13 @@ async function enterAuthenticatedApp() {
 function logoutUser() {
   sessionStorage.removeItem(SESSION_USER_KEY);
   currentUser = null;
+  isCurrentUserAdmin = false;
   appData = null;
+
   if (typeof google !== 'undefined' && google.accounts?.id) {
     google.accounts.id.disableAutoSelect();
   }
+
   document.getElementById('appShell').style.display = 'none';
   document.getElementById('loginScreen').style.display = 'flex';
   showToast('Đã đăng xuất tài khoản.');
@@ -184,6 +197,12 @@ async function syncWithAdminDrive(actionType) {
     }
 
     if (actionType === 'login_and_load') {
+      // Nhận quyền Admin trực tiếp từ máy chủ Google Apps Script
+      isCurrentUserAdmin = Boolean(result.isAdmin);
+      currentUser.isAdmin = isCurrentUserAdmin;
+      sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify(currentUser));
+      updateAdminUIState();
+
       if (result.financialData && result.financialData.months) {
         appData = result.financialData;
         saveLocalUserCache(currentUser.email, appData);
@@ -301,6 +320,7 @@ function formatVND(num) {
 
 function showToast(msg) {
   const el = document.getElementById('toast');
+  if (!el) return;
   el.textContent = msg;
   el.classList.add('show');
   setTimeout(() => el.classList.remove('show'), 3200);
@@ -308,10 +328,10 @@ function showToast(msg) {
 
 function escapeHtml(str) {
   return String(str || '')
-    .replace(/&/g, '&')
-    .replace(/</g, '<')
-    .replace(/>/g, '>')
-    .replace(/"/g, '"');
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 function getActiveMonthObj() {
@@ -407,7 +427,7 @@ function renderAll() {
   badgeEl.textContent = `Dư từ lương cứng: ${fixedSurplus >= 0 ? '+' : ''}${formatVND(fixedSurplus)}`;
   badgeEl.className = fixedSurplus >= 0 ? 'badge badge-green' : 'badge badge-red';
 
-  // Thu nhập
+  // Danh sách Thu nhập
   const incList = document.getElementById('incomeList');
   incList.innerHTML = '';
   m.incomes.forEach((inc, idx) => {
@@ -425,7 +445,7 @@ function renderAll() {
     incList.appendChild(row);
   });
 
-  // Chi tiêu
+  // Danh mục Chi tiêu
   const catContainer = document.getElementById('expenseCategoriesContainer');
   catContainer.innerHTML = '';
   m.expenseCategories.forEach((cat, cIdx) => {
@@ -480,7 +500,7 @@ function renderAll() {
     catContainer.appendChild(box);
   });
 
-  // Tháp thanh khoản
+  // Tháp thanh khoản 3 tầng
   document.getElementById('pyramidPoolBadge').textContent = `Nguồn phân bổ: ${formatVND(metrics.surplus)}`;
   document.getElementById('t1PctLabel').textContent = `${metrics.alloc.longTerm}%`;
   document.getElementById('t2PctLabel').textContent = `${metrics.alloc.shortTerm}%`;
@@ -1053,7 +1073,7 @@ function refreshDiagnosticsAndPrompt() {
       <div class="diag-item-val" style="color:${fixedSafe ? 'var(--accent-emerald)' : 'var(--accent-rose)'};">
         ${fixedSafe ? 'An toàn (Chi < Thu cố định)' : 'Vượt thu cố định'}
       </div>
-      <div class="diag-item-desc">Chi tiêu chiếm ${met.fixedCoverage.toFixed(1)}% lương cứng & phụ cấp</div>
+      <div class="diag-item-desc">Chi tiêu chiếm ${met.fixedCoverage.toFixed(1)}% lương cứng &amp; phụ cấp</div>
     </div>
     <div class="diag-item">
       <div class="diag-item-title">NHÓM CHI LỚN NHẤT</div>
