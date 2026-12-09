@@ -4,17 +4,14 @@
  * Quyền Admin được xác thực hoàn toàn phía máy chủ Google Apps Script (Code.gs).
  */
 const APP_CONFIG = {
-  // 1. Google OAuth 2.0 Client ID (tạo tại Google Cloud Console, thêm domain GitHub Pages vào Authorized JavaScript origins)
   GOOGLE_CLIENT_ID: "473970938030-01bgjmdirir7n1nvqcv7c0jnds8c24p3.apps.googleusercontent.com",
-
-  // 2. URL Web App sau khi deploy file Code.gs trên Google Apps Script của Admin
-  GAS_WEBAPP_URL: "https://script.google.com/macros/s/AKfycbygu4ILxtETxe_qs0jh4_iw5M8QwNmVCwkjMl-IFIFx5x3y_QzWZ_R7FsWqTCul6WMk/exec"
+  GAS_WEBAPP_URL: "https://script.google.com/macros/s/AKfycbz3UJFG8-r3ojdP5XP2dnOdrVzG02u0Wu7X2rV7Sp_bBSWLvTJLdeeC8VyYSPSia4p6/exec"
 };
 
 const SESSION_USER_KEY = 'fin_google_user_session_v1';
 const AI_KEY_STORAGE = 'fin_gemini_api_key_v1';
 
-let currentUser = null; // { email, name, picture, sub, idToken, isAdmin }
+let currentUser = null;
 let isCurrentUserAdmin = false;
 let appData = null;
 let autoSyncTimer = null;
@@ -121,7 +118,7 @@ async function enterAuthenticatedApp() {
   isCurrentUserAdmin = Boolean(currentUser.isAdmin);
   updateAdminUIState();
 
-  appData = loadLocalUserCache(currentUser.email);
+  appData = normalizeAppData(loadLocalUserCache(currentUser.email));
   renderAll();
 
   await syncWithAdminDrive('login_and_load');
@@ -198,7 +195,7 @@ async function syncWithAdminDrive(actionType) {
       updateAdminUIState();
 
       if (result.financialData && result.financialData.months) {
-        appData = result.financialData;
+        appData = normalizeAppData(result.financialData);
         saveLocalUserCache(currentUser.email, appData);
         renderAll();
       } else {
@@ -216,8 +213,17 @@ async function syncWithAdminDrive(actionType) {
 }
 
 // =========================================================================
-// 3. QUẢN LÝ DỮ LIỆU MẶC ĐỊNH & LƯU TRỮ THEO TỪNG EMAIL
+// 3. QUẢN LÝ DỮ LIỆU MẶC ĐỊNH, CHUẨN HÓA DỮ LIỆU CŨ & LƯU TRỮ
 // =========================================================================
+function getDefaultCategories() {
+  return [
+    { id: "cat_1", name: "Nhà ở & Hóa đơn cố định", color: "#254EDB", limit: 5000000 },
+    { id: "cat_2", name: "Ăn uống & Nhu yếu phẩm", color: "#059669", limit: 4500000 },
+    { id: "cat_3", name: "Di chuyển & Xăng xe", color: "#0284C7", limit: 1500000 },
+    { id: "cat_4", name: "Cá nhân, Mua sắm & Khác", color: "#D97706", limit: 2000000 }
+  ];
+}
+
 function getDefaultData() {
   return {
     currentMonth: "2026-12",
@@ -230,37 +236,13 @@ function getDefaultData() {
           { id: "inc_2", name: "Phụ cấp", amount: 2700000, type: "fixed" },
           { id: "inc_3", name: "Hoa hồng", amount: 1000000, type: "variable" }
         ],
-        expenseCategories: [
-          {
-            id: "cat_1",
-            name: "Nhà ở & Hóa đơn cố định",
-            color: "#254EDB",
-            open: true,
-            items: [
-              { id: "exp_1", name: "Tiền thuê nhà / phòng trọ", amount: 3500000, max: 6000000 },
-              { id: "exp_2", name: "Điện, nước, internet, gửi xe", amount: 0, max: 2000000 }
-            ]
-          },
-          {
-            id: "cat_2",
-            name: "Ăn uống & Nhu yếu phẩm",
-            color: "#059669",
-            open: true,
-            items: [
-              { id: "exp_3", name: "Đi chợ / nấu ăn hàng ngày", amount: 3000000, max: 5000000 },
-              { id: "exp_4", name: "Ăn ngoài, cà phê, giao lưu", amount: 1000000, max: 3000000 }
-            ]
-          },
-          {
-            id: "cat_3",
-            name: "Di chuyển & Cá nhân",
-            color: "#D97706",
-            open: true,
-            items: [
-              { id: "exp_5", name: "Xăng xe / đi lại", amount: 500000, max: 2000000 },
-              { id: "exp_6", name: "Đồ dùng cá nhân & hiếu hỉ", amount: 500000, max: 3000000 }
-            ]
-          }
+        budgetCategories: getDefaultCategories(),
+        expenses: [
+          { id: "tx_1", date: "2026-12-01", name: "Tiền thuê nhà / phòng trọ", categoryId: "cat_1", amount: 3500000, note: "Cố định đầu tháng" },
+          { id: "tx_2", date: "2026-12-03", name: "Đi chợ & thực phẩm tuần", categoryId: "cat_2", amount: 3000000, note: "" },
+          { id: "tx_3", date: "2026-12-05", name: "Ăn ngoài, cà phê, giao lưu", categoryId: "cat_2", amount: 1000000, note: "" },
+          { id: "tx_4", date: "2026-12-06", name: "Xăng xe & gửi xe tháng", categoryId: "cat_3", amount: 500000, note: "" },
+          { id: "tx_5", date: "2026-12-08", name: "Đồ dùng cá nhân & hiếu hỉ", categoryId: "cat_4", amount: 500000, note: "" }
         ],
         allocation: {
           longTerm: 45,
@@ -272,6 +254,75 @@ function getDefaultData() {
   };
 }
 
+/**
+ * Tự động chuyển đổi dữ liệu cũ trên Drive / localStorage sang cấu trúc mới
+ * Đảm bảo không bao giờ bị mất dữ liệu chi tiêu hoặc lỗi trắng mục chi tiêu
+ */
+function normalizeAppData(raw) {
+  if (!raw || typeof raw !== 'object' || !raw.months || Object.keys(raw.months).length === 0) {
+    return getDefaultData();
+  }
+
+  const data = JSON.parse(JSON.stringify(raw));
+  if (typeof data.emergencyFundCurrent !== 'number') {
+    data.emergencyFundCurrent = Number(data.emergencyFundCurrent) || 5000000;
+  }
+
+  Object.keys(data.months).forEach(mKey => {
+    const m = data.months[mKey];
+    if (!Array.isArray(m.incomes) || m.incomes.length === 0) {
+      m.incomes = [{ id: 'inc_1', name: 'Lương cứng', amount: 8300000, type: 'fixed' }];
+    }
+
+    if (!Array.isArray(m.budgetCategories) || m.budgetCategories.length === 0) {
+      if (Array.isArray(m.expenseCategories) && m.expenseCategories.length > 0) {
+        m.budgetCategories = m.expenseCategories.map((c, idx) => ({
+          id: c.id || 'cat_' + (idx + 1),
+          name: c.name || 'Danh mục chi',
+          color: c.color || '#254EDB',
+          limit: Array.isArray(c.items)
+            ? c.items.reduce((s, it) => s + (Number(it.max) || Number(it.amount) || 2000000), 0)
+            : 3000000
+        }));
+      } else {
+        m.budgetCategories = getDefaultCategories();
+      }
+    }
+
+    if (!Array.isArray(m.expenses)) {
+      const migrated = [];
+      if (Array.isArray(m.expenseCategories)) {
+        m.expenseCategories.forEach((c, cIdx) => {
+          const catId = m.budgetCategories[cIdx]?.id || m.budgetCategories[0].id;
+          (c.items || []).forEach((it, iIdx) => {
+            if ((Number(it.amount) || 0) > 0) {
+              migrated.push({
+                id: it.id || `tx_${mKey}_${cIdx}_${iIdx}`,
+                date: `${mKey}-01`,
+                name: it.name || 'Khoản chi',
+                categoryId: catId,
+                amount: Number(it.amount) || 0,
+                note: ''
+              });
+            }
+          });
+        });
+      }
+      m.expenses = migrated;
+    }
+
+    if (!m.allocation) {
+      m.allocation = { longTerm: 45, shortTerm: 33, emergency: 22 };
+    }
+  });
+
+  if (!data.currentMonth || !data.months[data.currentMonth]) {
+    data.currentMonth = Object.keys(data.months).sort().pop();
+  }
+
+  return data;
+}
+
 function getUserStorageKey(email) {
   return `fin_liquidity_user_${email.toLowerCase()}`;
 }
@@ -280,9 +331,7 @@ function loadLocalUserCache(email) {
   try {
     const raw = localStorage.getItem(getUserStorageKey(email));
     if (!raw) return getDefaultData();
-    const parsed = JSON.parse(raw);
-    if (!parsed.months || Object.keys(parsed.months).length === 0) return getDefaultData();
-    return parsed;
+    return normalizeAppData(JSON.parse(raw));
   } catch (e) {
     return getDefaultData();
   }
@@ -332,22 +381,21 @@ function getActiveMonthObj() {
   return appData.months[appData.currentMonth];
 }
 
+function getCategoryById(m, catId) {
+  return m.budgetCategories.find(c => c.id === catId) || m.budgetCategories[0] || { id: 'other', name: 'Khác', color: '#64748B', limit: 3000000 };
+}
+
 function computeMonthMetrics(monthKey) {
   const m = appData.months[monthKey];
-  const fixedIncome = m.incomes
+  const fixedIncome = (m.incomes || [])
     .filter(i => i.type === 'fixed')
     .reduce((s, i) => s + (Number(i.amount) || 0), 0);
-  const variableIncome = m.incomes
+  const variableIncome = (m.incomes || [])
     .filter(i => i.type !== 'fixed')
     .reduce((s, i) => s + (Number(i.amount) || 0), 0);
   const totalIncome = fixedIncome + variableIncome;
 
-  let totalExpense = 0;
-  m.expenseCategories.forEach(cat => {
-    cat.items.forEach(item => {
-      totalExpense += (Number(item.amount) || 0);
-    });
-  });
+  const totalExpense = (m.expenses || []).reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
 
   const surplus = Math.max(0, totalIncome - totalExpense);
   const netBalance = totalIncome - totalExpense;
@@ -433,60 +481,8 @@ function renderAll() {
     incList.appendChild(row);
   });
 
-  // Danh mục Chi tiêu
-  const catContainer = document.getElementById('expenseCategoriesContainer');
-  catContainer.innerHTML = '';
-  m.expenseCategories.forEach((cat, cIdx) => {
-    const catTotal = cat.items.reduce((s, it) => s + (Number(it.amount) || 0), 0);
-    const box = document.createElement('div');
-    box.className = 'category-box';
-
-    let itemsHtml = '';
-    if (cat.open !== false) {
-      itemsHtml = `<div class="category-body">` + cat.items.map((item, iIdx) => {
-        const pct = item.max > 0 ? Math.min(100, (item.amount / item.max) * 100) : 0;
-        const fillColor = pct >= 95 ? '#DC2626' : (pct >= 75 ? '#D97706' : '#254EDB');
-        return `
-          <div class="expense-item">
-            <div class="expense-top">
-              <input type="text" value="${escapeHtml(item.name)}" onchange="updateExpenseItem(${cIdx}, ${iIdx}, 'name', this.value)" />
-              <input type="number" step="50000" class="money-input" value="${item.amount}" onchange="updateExpenseItem(${cIdx}, ${iIdx}, 'amount', this.value)" />
-              <button class="btn btn-danger-soft btn-sm" onclick="deleteExpenseItem(${cIdx}, ${iIdx})">✕</button>
-            </div>
-            <div class="expense-slider-row">
-              <input type="range" min="0" max="${item.max || 5000000}" step="50000" value="${item.amount}"
-                oninput="updateExpenseItem(${cIdx}, ${iIdx}, 'amount', this.value, true)"
-                onchange="updateExpenseItem(${cIdx}, ${iIdx}, 'amount', this.value, false)" />
-              <span class="cap-label">Trần: ${formatVND(item.max || 5000000)}</span>
-            </div>
-            <div class="progress-track">
-              <div class="progress-fill" style="width:${pct}%; background:${fillColor};"></div>
-            </div>
-          </div>
-        `;
-      }).join('') + `
-        <div style="display:flex; justify-content:space-between; margin-top:4px;">
-          <button class="btn btn-outline btn-sm" onclick="addExpenseItem(${cIdx})">+ Thêm khoản chi</button>
-          <button class="btn btn-danger-soft btn-sm" onclick="deleteExpenseCategory(${cIdx})">Xóa nhóm</button>
-        </div>
-      </div>`;
-    }
-
-    box.innerHTML = `
-      <div class="category-head" onclick="toggleCategory(${cIdx})">
-        <div class="category-head-left">
-          <span class="cat-dot" style="background:${cat.color || '#254EDB'}"></span>
-          <span>${escapeHtml(cat.name)}</span>
-        </div>
-        <div style="display:flex; align-items:center; gap:10px;">
-          <strong style="font-size:14px;">${formatVND(catTotal)}</strong>
-          <span style="color:var(--text-muted); font-size:12px;">${cat.open !== false ? '▲' : '▼'}</span>
-        </div>
-      </div>
-      ${itemsHtml}
-    `;
-    catContainer.appendChild(box);
-  });
+  // Render Chi tiêu (Ngân sách danh mục + Nhật ký giao dịch chi tiêu)
+  renderExpensesSection();
 
   // Tháp thanh khoản 3 tầng
   document.getElementById('pyramidPoolBadge').textContent = `Nguồn phân bổ: ${formatVND(metrics.surplus)}`;
@@ -518,6 +514,123 @@ function renderAll() {
   refreshDiagnosticsAndPrompt();
 }
 
+function renderExpensesSection() {
+  const m = getActiveMonthObj();
+
+  // 1. Cập nhật ngày mặc định cho ô nhập chi tiêu khớp với tháng đang chọn
+  const dateInput = document.getElementById('expDateInput');
+  if (dateInput && (!dateInput.value || !dateInput.value.startsWith(appData.currentMonth))) {
+    const today = new Date();
+    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    dateInput.value = todayStr.startsWith(appData.currentMonth) ? todayStr : `${appData.currentMonth}-01`;
+  }
+
+  // 2. Đổ danh sách danh mục vào dropdown thêm khoản chi & dropdown lọc
+  const catSelect = document.getElementById('expCategorySelect');
+  const filterSelect = document.getElementById('expenseFilterCategory');
+  const prevCat = catSelect.value;
+  const prevFilter = filterSelect.value || 'ALL';
+
+  catSelect.innerHTML = m.budgetCategories.map(c =>
+    `<option value="${c.id}">${escapeHtml(c.name)}</option>`
+  ).join('');
+  if (prevCat && m.budgetCategories.some(c => c.id === prevCat)) {
+    catSelect.value = prevCat;
+  }
+
+  filterSelect.innerHTML = `<option value="ALL">Tất cả danh mục chi (${m.expenses.length})</option>` +
+    m.budgetCategories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+  filterSelect.value = (prevFilter === 'ALL' || m.budgetCategories.some(c => c.id === prevFilter)) ? prevFilter : 'ALL';
+
+  // 3. Render thanh tiến độ ngân sách theo từng danh mục
+  const budgetGrid = document.getElementById('budgetSummaryGrid');
+  budgetGrid.innerHTML = m.budgetCategories.map(cat => {
+    const spent = m.expenses
+      .filter(tx => tx.categoryId === cat.id)
+      .reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
+    const limit = Number(cat.limit) || 0;
+    const pct = limit > 0 ? Math.min(100, (spent / limit) * 100) : (spent > 0 ? 100 : 0);
+    const overLimit = limit > 0 && spent > limit;
+    const fillColor = overLimit ? '#DC2626' : (pct >= 80 ? '#D97706' : (cat.color || '#254EDB'));
+
+    return `
+      <div class="budget-cat-card">
+        <div class="budget-cat-top">
+          <div class="budget-cat-name">
+            <span class="cat-dot" style="background:${cat.color || '#254EDB'}"></span>
+            <span>${escapeHtml(cat.name)}</span>
+          </div>
+          <span class="badge ${overLimit ? 'badge-red' : 'badge-blue'}">${limit > 0 ? Math.round((spent / limit) * 100) + '%' : 'Không trần'}</span>
+        </div>
+        <div class="budget-cat-nums">
+          <span>Đã chi: <strong>${formatVND(spent)}</strong></span>
+          <span>Trần: ${limit > 0 ? formatVND(limit) : '∞'}</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${pct}%; background:${fillColor};"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // 4. Lọc & Render bảng chi tiết từng khoản chi tiêu
+  const selectedCatFilter = filterSelect.value;
+  const keyword = (document.getElementById('expenseSearchInput').value || '').trim().toLowerCase();
+
+  const filteredTxs = m.expenses
+    .map((tx, originalIndex) => ({ ...tx, originalIndex }))
+    .filter(tx => {
+      const matchCat = selectedCatFilter === 'ALL' || tx.categoryId === selectedCatFilter;
+      const matchText = !keyword ||
+        (tx.name || '').toLowerCase().includes(keyword) ||
+        (tx.note || '').toLowerCase().includes(keyword);
+      return matchCat && matchText;
+    })
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+  const filteredSum = filteredTxs.reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
+  document.getElementById('expenseFilteredTotalBadge').textContent = `Tổng hiển thị: ${formatVND(filteredSum)}`;
+
+  const tbody = document.getElementById('expenseTransactionsBody');
+  if (filteredTxs.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5" style="text-align:center; padding:18px; color:var(--text-muted);">
+          Chưa có khoản chi nào khớp bộ lọc. Hãy nhập khoản chi mới ở khung phía trên.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = filteredTxs.map(tx => {
+    const cat = getCategoryById(m, tx.categoryId);
+    const dateDisplay = tx.date ? tx.date.split('-').reverse().join('/') : '-';
+    return `
+      <tr>
+        <td style="white-space:nowrap; color:var(--text-secondary); font-size:12.5px;">${dateDisplay}</td>
+        <td>
+          <div style="font-weight:600;">${escapeHtml(tx.name)}</div>
+          ${tx.note ? `<div style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(tx.note)}</div>` : ''}
+        </td>
+        <td>
+          <span class="cat-pill">
+            <span class="cat-dot" style="background:${cat.color || '#254EDB'}"></span>
+            ${escapeHtml(cat.name)}
+          </span>
+        </td>
+        <td style="text-align:right; font-weight:700; white-space:nowrap;">
+          <input type="number" step="1000" class="money-input" style="width:125px; padding:4px 8px;"
+            value="${tx.amount}" onchange="updateExpenseTransactionAmount(${tx.originalIndex}, this.value)" />
+        </td>
+        <td style="text-align:center;">
+          <button class="btn btn-danger-soft btn-sm" onclick="deleteExpenseTransaction(${tx.originalIndex})" title="Xóa khoản chi">✕</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
 function renderMonthSelect() {
   const sel = document.getElementById('monthSelect');
   const keys = Object.keys(appData.months).sort().reverse();
@@ -533,7 +646,7 @@ function switchMonth(monthKey) {
 }
 
 // =========================================================================
-// 5. THAO TÁC CRUD THU NHẬP, CHI TIÊU, THÁNG MỚI
+// 5. THAO TÁC CRUD THU NHẬP, CHI TIÊU, NGÂN SÁCH & THÁNG MỚI
 // =========================================================================
 function updateIncome(idx, field, value) {
   const m = getActiveMonthObj();
@@ -565,62 +678,106 @@ function deleteIncome(idx) {
   renderAll();
 }
 
-function toggleCategory(cIdx) {
+function handleAddExpenseTransaction(e) {
+  e.preventDefault();
   const m = getActiveMonthObj();
-  m.expenseCategories[cIdx].open = m.expenseCategories[cIdx].open === false ? true : false;
-  saveData();
-  renderAll();
-}
+  const dateVal = document.getElementById('expDateInput').value || `${appData.currentMonth}-01`;
+  const nameVal = document.getElementById('expNameInput').value.trim();
+  const catId = document.getElementById('expCategorySelect').value || m.budgetCategories[0]?.id;
+  const amountVal = Number(document.getElementById('expAmountInput').value) || 0;
+  const noteVal = document.getElementById('expNoteInput').value.trim();
 
-function updateExpenseItem(cIdx, iIdx, field, value, liveOnly = false) {
-  const m = getActiveMonthObj();
-  const val = field === 'amount' ? (Number(value) || 0) : value;
-  m.expenseCategories[cIdx].items[iIdx][field] = val;
-  if (field === 'amount' && val > (m.expenseCategories[cIdx].items[iIdx].max || 5000000)) {
-    m.expenseCategories[cIdx].items[iIdx].max = Math.ceil(val / 1000000) * 1000000;
+  if (!nameVal || amountVal <= 0) {
+    showToast('Vui lòng nhập tên khoản chi và số tiền hợp lệ.');
+    return;
   }
-  if (!liveOnly) saveData();
-  renderAll();
-}
 
-function addExpenseItem(cIdx) {
-  const m = getActiveMonthObj();
-  m.expenseCategories[cIdx].items.push({
-    id: 'exp_' + Date.now(),
-    name: 'Khoản chi mới',
-    amount: 200000,
-    max: 2000000
+  m.expenses.push({
+    id: 'tx_' + Date.now(),
+    date: dateVal,
+    name: nameVal,
+    categoryId: catId,
+    amount: amountVal,
+    note: noteVal
   });
+
+  document.getElementById('expNameInput').value = '';
+  document.getElementById('expAmountInput').value = '';
+  document.getElementById('expNoteInput').value = '';
+
+  saveData();
+  renderAll();
+  showToast(`Đã thêm khoản chi: ${nameVal}`);
+}
+
+function updateExpenseTransactionAmount(txIdx, newVal) {
+  const m = getActiveMonthObj();
+  if (!m.expenses[txIdx]) return;
+  m.expenses[txIdx].amount = Math.max(0, Number(newVal) || 0);
   saveData();
   renderAll();
 }
 
-function deleteExpenseItem(cIdx, iIdx) {
+function deleteExpenseTransaction(txIdx) {
   const m = getActiveMonthObj();
-  m.expenseCategories[cIdx].items.splice(iIdx, 1);
+  m.expenses.splice(txIdx, 1);
+  saveData();
+  renderAll();
+  showToast('Đã xóa khoản chi.');
+}
+
+function openBudgetModal() {
+  renderBudgetModalList();
+  openModal('budgetModal');
+}
+
+function renderBudgetModalList() {
+  const m = getActiveMonthObj();
+  const container = document.getElementById('budgetModalList');
+  container.innerHTML = m.budgetCategories.map((cat, idx) => `
+    <div style="display:grid; grid-template-columns: 1.4fr 1fr auto; gap:8px; align-items:center; background:var(--bg-subtle); padding:10px; border-radius:10px; border:1px solid var(--border);">
+      <input type="text" value="${escapeHtml(cat.name)}" onchange="updateBudgetCat(${idx}, 'name', this.value)" />
+      <input type="number" step="100000" class="money-input" value="${cat.limit || 0}" placeholder="Hạn mức (₫)" onchange="updateBudgetCat(${idx}, 'limit', this.value)" />
+      <button class="btn btn-danger-soft btn-sm" onclick="deleteBudgetCat(${idx})">✕</button>
+    </div>
+  `).join('');
+}
+
+function updateBudgetCat(idx, field, val) {
+  const m = getActiveMonthObj();
+  m.budgetCategories[idx][field] = field === 'limit' ? Math.max(0, Number(val) || 0) : val;
   saveData();
   renderAll();
 }
 
-function addExpenseCategory() {
+function addBudgetCategoryInModal() {
   const m = getActiveMonthObj();
-  m.expenseCategories.push({
+  const palette = ['#254EDB', '#059669', '#0284C7', '#D97706', '#7C3AED'];
+  m.budgetCategories.push({
     id: 'cat_' + Date.now(),
-    name: 'Danh mục chi mới',
-    color: '#254EDB',
-    open: true,
-    items: [
-      { id: 'exp_' + (Date.now() + 1), name: 'Khoản chi mẫu', amount: 0, max: 2000000 }
-    ]
+    name: 'Nhóm chi mới',
+    color: palette[m.budgetCategories.length % palette.length],
+    limit: 2000000
   });
   saveData();
+  renderBudgetModalList();
   renderAll();
 }
 
-function deleteExpenseCategory(cIdx) {
+function deleteBudgetCat(idx) {
   const m = getActiveMonthObj();
-  m.expenseCategories.splice(cIdx, 1);
+  if (m.budgetCategories.length <= 1) {
+    showToast('Cần giữ lại ít nhất 1 danh mục chi tiêu.');
+    return;
+  }
+  const removedId = m.budgetCategories[idx].id;
+  m.budgetCategories.splice(idx, 1);
+  const fallbackId = m.budgetCategories[0].id;
+  m.expenses.forEach(tx => {
+    if (tx.categoryId === removedId) tx.categoryId = fallbackId;
+  });
   saveData();
+  renderBudgetModalList();
   renderAll();
 }
 
@@ -674,22 +831,20 @@ function createNewMonth() {
   }
 
   if (clone) {
-    const copy = JSON.parse(JSON.stringify(getActiveMonthObj()));
-    copy.label = label;
-    appData.months[val] = copy;
+    const active = getActiveMonthObj();
+    appData.months[val] = {
+      label,
+      incomes: JSON.parse(JSON.stringify(active.incomes)),
+      budgetCategories: JSON.parse(JSON.stringify(active.budgetCategories)),
+      expenses: [],
+      allocation: JSON.parse(JSON.stringify(active.allocation))
+    };
   } else {
     appData.months[val] = {
       label,
       incomes: [{ id: 'inc_' + Date.now(), name: 'Lương cứng', amount: 8300000, type: 'fixed' }],
-      expenseCategories: [
-        {
-          id: 'cat_' + Date.now(),
-          name: 'Chi tiêu thiết yếu',
-          color: '#254EDB',
-          open: true,
-          items: [{ id: 'exp_' + Date.now(), name: 'Sinh hoạt phí', amount: 3000000, max: 6000000 }]
-        }
-      ],
+      budgetCategories: getDefaultCategories(),
+      expenses: [],
       allocation: { longTerm: 45, shortTerm: 33, emergency: 22 }
     };
   }
@@ -738,7 +893,7 @@ function setExcelFilterMode(mode) {
       chip.className = 'filter-chip' + (k === selectedExcelMonth ? ' selected' : '');
       chip.innerHTML = `
         <span>📅 ${met.label}</span>
-        <small>Thu: ${formatVND(met.totalIncome)} • Dư: ${formatVND(met.netBalance)}</small>
+        <small>Thu: ${formatVND(met.totalIncome)} • Chi: ${formatVND(met.totalExpense)}</small>
       `;
       chip.onclick = () => {
         selectedExcelMonth = k;
@@ -832,26 +987,27 @@ function buildSingleMonthDetailRows(monthKey) {
   }
 
   if (document.getElementById('optIncludeDetails').checked) {
-    rows.push(['3. CHI TIẾT KHOẢN THU & CHI TRONG THÁNG', 'Phân loại / Danh mục', 'Số tiền (VNĐ)', 'Hạn mức / Tính chất', 'Tỷ trọng (%)']);
+    rows.push(['3. CHI TIẾT NGUỒN THU NHẬP', 'Phân loại', 'Số tiền (VNĐ)', 'Tỷ trọng (%)']);
     m.incomes.forEach(inc => {
       rows.push([
         inc.name,
-        'Thu nhập',
-        Number(inc.amount) || 0,
         inc.type === 'fixed' ? 'Cố định' : 'Biến động',
+        Number(inc.amount) || 0,
         met.totalIncome > 0 ? (inc.amount / met.totalIncome) : 0
       ]);
     });
-    m.expenseCategories.forEach(cat => {
-      cat.items.forEach(item => {
-        rows.push([
-          item.name,
-          cat.name,
-          Number(item.amount) || 0,
-          `Trần: ${formatVND(item.max || 0)}`,
-          met.totalExpense > 0 ? (item.amount / met.totalExpense) : 0
-        ]);
-      });
+    rows.push([]);
+
+    rows.push(['4. NHẬT KÝ CHI TIÊU CHI TIẾT TRONG THÁNG', 'Danh mục', 'Số tiền (VNĐ)', 'Ghi chú / Ngày', 'Tỷ trọng tổng chi (%)']);
+    m.expenses.forEach(tx => {
+      const cat = getCategoryById(m, tx.categoryId);
+      rows.push([
+        tx.name,
+        cat.name,
+        Number(tx.amount) || 0,
+        `${tx.date || ''} ${tx.note ? '- ' + tx.note : ''}`.trim(),
+        met.totalExpense > 0 ? (tx.amount / met.totalExpense) : 0
+      ]);
     });
   }
 
@@ -869,7 +1025,7 @@ function executeExcelExport() {
   if (excelFilterMode === 'month') {
     const rows = buildSingleMonthDetailRows(selectedExcelMonth);
     const ws = XLSX.utils.aoa_to_sheet(rows);
-    ws['!cols'] = [{ wch: 38 }, { wch: 26 }, { wch: 20 }, { wch: 28 }, { wch: 16 }];
+    ws['!cols'] = [{ wch: 36 }, { wch: 24 }, { wch: 18 }, { wch: 28 }, { wch: 18 }];
     XLSX.utils.book_append_sheet(wb, ws, `BaoCao_${selectedExcelMonth}`);
     XLSX.writeFile(wb, `BaoCao_ThuChi_${selectedExcelMonth}.xlsx`);
     showToast(`Đã xuất file BaoCao_ThuChi_${selectedExcelMonth}.xlsx`);
@@ -925,9 +1081,10 @@ function executeExcelExport() {
     // Sheet cơ cấu danh mục chi tiêu cả năm
     const catMap = {};
     monthKeys.forEach(k => {
-      appData.months[k].expenseCategories.forEach(cat => {
-        const sumCat = cat.items.reduce((s, it) => s + (Number(it.amount) || 0), 0);
-        catMap[cat.name] = (catMap[cat.name] || 0) + sumCat;
+      const m = appData.months[k];
+      m.expenses.forEach(tx => {
+        const cat = getCategoryById(m, tx.categoryId);
+        catMap[cat.name] = (catMap[cat.name] || 0) + (Number(tx.amount) || 0);
       });
     });
     const catRows = [
@@ -951,7 +1108,7 @@ function executeExcelExport() {
       monthKeys.forEach(k => {
         const mRows = buildSingleMonthDetailRows(k);
         const wsM = XLSX.utils.aoa_to_sheet(mRows);
-        wsM['!cols'] = [{ wch: 36 }, { wch: 24 }, { wch: 18 }, { wch: 26 }, { wch: 14 }];
+        wsM['!cols'] = [{ wch: 36 }, { wch: 24 }, { wch: 18 }, { wch: 28 }, { wch: 18 }];
         XLSX.utils.book_append_sheet(wb, wsM, `Thang_${k}`);
       });
     }
@@ -987,10 +1144,11 @@ function buildFinancialPromptForGemini() {
   if (scope === 'month') {
     const m = getActiveMonthObj();
     const met = computeMonthMetrics(appData.currentMonth);
-    const catLines = m.expenseCategories.map(c => {
-      const cSum = c.items.reduce((s, it) => s + (Number(it.amount) || 0), 0);
-      const itemDetails = c.items.map(it => `${it.name}: ${formatVND(it.amount)} (trần ${formatVND(it.max)})`).join('; ');
-      return `- ${c.name}: ${formatVND(cSum)} [${itemDetails}]`;
+    const catLines = m.budgetCategories.map(c => {
+      const txs = m.expenses.filter(tx => tx.categoryId === c.id);
+      const cSum = txs.reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
+      const itemDetails = txs.map(tx => `${tx.name}: ${formatVND(tx.amount)}`).join('; ');
+      return `- ${c.name}: ${formatVND(cSum)} / trần ${formatVND(c.limit || 0)} [${itemDetails || 'Chưa phát sinh'}]`;
     }).join('\n');
 
     return `Bạn là chuyên gia hoạch định tài chính cá nhân tại Việt Nam. Hãy phân tích dữ liệu thu chi và tháp tài sản thanh khoản kỳ ${met.label} của tôi dưới đây:
@@ -1057,8 +1215,8 @@ function refreshDiagnosticsAndPrompt() {
   const m = getActiveMonthObj();
   let topCatName = 'Chưa có';
   let topCatVal = 0;
-  m.expenseCategories.forEach(c => {
-    const s = c.items.reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
+  m.budgetCategories.forEach(c => {
+    const s = m.expenses.filter(tx => tx.categoryId === c.id).reduce((acc, tx) => acc + (Number(tx.amount) || 0), 0);
     if (s > topCatVal) {
       topCatVal = s;
       topCatName = c.name;

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quản Lý Thu Chi & Tháp Thanh Khoản 2027</title>
+  <title>Quản Lý Thu Chi & Tháp Thanh Khoản</title>
   <!-- Google Identity Services (Google Sign-In) -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <!-- SheetJS for Real Multi-Sheet .xlsx Excel Export -->
@@ -421,7 +421,7 @@
     /* Two-Column Main Workspace */
     .main-grid {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: 1.2fr 0.8fr;
       gap: 20px;
       align-items: start;
     }
@@ -443,6 +443,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 12px;
       margin-bottom: 16px;
       padding-bottom: 12px;
@@ -473,29 +474,8 @@
       gap: 8px;
     }
 
-    /* Income Rows */
-    .income-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .income-row {
-      display: grid;
-      grid-template-columns: 1.4fr 0.9fr 1.1fr auto;
-      gap: 10px;
-      align-items: center;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-    }
-
-    @media (max-width: 640px) {
-      .income-row { grid-template-columns: 1fr 1fr; }
-    }
-
-    input[type="text"], input[type="number"], input[type="password"], input[type="month"], select.input-clean, textarea.input-clean {
+    /* Inputs */
+    input[type="text"], input[type="number"], input[type="password"], input[type="month"], input[type="date"], select.input-clean, textarea.input-clean {
       width: 100%;
       padding: 7px 10px;
       border: 1px solid var(--border-strong);
@@ -518,82 +498,108 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Expense Categories */
-    .category-box {
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      margin-bottom: 14px;
-      overflow: hidden;
-    }
-
-    .category-head {
-      background: var(--bg-subtle);
-      padding: 11px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      user-select: none;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .category-head-left {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-weight: 700;
-      font-size: 14px;
-    }
-
-    .cat-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-    }
-
-    .category-body {
-      padding: 12px 14px;
+    /* Income Rows */
+    .income-list {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
     }
 
-    .expense-item {
-      border-bottom: 1px dashed var(--border);
-      padding-bottom: 12px;
-    }
-    .expense-item:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .expense-top {
+    .income-row {
       display: grid;
-      grid-template-columns: 1.5fr 1fr auto;
+      grid-template-columns: 1.4fr 0.9fr 1.1fr auto;
       gap: 10px;
       align-items: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+    }
+
+    @media (max-width: 640px) {
+      .income-row { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Quick Expense Form */
+    .quick-expense-form {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .quick-expense-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.2fr 1.1fr 0.95fr;
+      gap: 8px;
       margin-bottom: 8px;
     }
 
-    .expense-slider-row {
+    .quick-expense-bottom {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    @media (max-width: 760px) {
+      .quick-expense-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .quick-expense-grid { grid-template-columns: 1fr; }
+      .quick-expense-bottom { grid-template-columns: 1fr; }
+    }
+
+    /* Expense Budget Overview Bars */
+    .budget-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .budget-summary-grid { grid-template-columns: 1fr; }
+    }
+
+    .budget-cat-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+    }
+
+    .budget-cat-top {
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
     }
 
-    input[type="range"] {
-      flex: 1;
-      accent-color: var(--primary);
-      cursor: pointer;
-      height: 6px;
+    .budget-cat-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
     }
 
-    .cap-label {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      min-width: 125px;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
+    .cat-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .budget-cat-nums {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
     }
 
     .progress-track {
@@ -601,7 +607,6 @@
       background: #E2E8F0;
       border-radius: 999px;
       overflow: hidden;
-      margin-top: 6px;
     }
 
     .progress-fill {
@@ -609,6 +614,73 @@
       background: var(--primary);
       border-radius: 999px;
       transition: width 0.2s ease, background-color 0.2s ease;
+    }
+
+    /* Expense Transactions Table */
+    .expense-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .expense-filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .expense-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .expense-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .expense-table th {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 12px;
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .expense-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .expense-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .expense-table tr:hover td {
+      background: #FAFBFD;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      white-space: nowrap;
     }
 
     /* Liquidity Pyramid Section */
@@ -685,6 +757,13 @@
       justify-content: space-between;
       font-size: 13px;
       font-weight: 600;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 6px;
     }
 
     .param-box {
@@ -1020,7 +1099,7 @@
         <div class="brand">
           <div class="brand-icon">💎</div>
           <div>
-            <h1>Quản Lý Thu Chi &amp; Tháp Thanh Khoản 2027</h1>
+            <h1>Quản Lý Thu Chi &amp; Tháp Thanh Khoản</h1>
             <div class="brand-sub">
               <span class="status-dot" id="syncDot"></span>
               <span id="syncStatusText">Đang kết nối dữ liệu...</span>
@@ -1102,7 +1181,7 @@
 
       <!-- Main Two-Column Grid -->
       <div class="main-grid">
-        <!-- Left Column: Income + Expenses -->
+        <!-- Left Column: Income + Full Expense Tracker & Budget Caps -->
         <div>
           <!-- Income Card -->
           <div class="card">
@@ -1119,14 +1198,61 @@
             <div class="income-list" id="incomeList"></div>
           </div>
 
-          <!-- Expense Categories Card -->
+          <!-- Expense Management & Daily Log Card -->
           <div class="card">
             <div class="card-header">
-              <div class="card-title">🧾 Chi Tiêu Sinh Hoạt &amp; Hạn Mức</div>
-              <button class="btn btn-outline btn-sm" onclick="addExpenseCategory()">+ Thêm nhóm chi</button>
+              <div class="card-title">🧾 Quản Lý Chi Tiêu &amp; Hạn Mức Ngân Sách</div>
+              <button class="btn btn-outline btn-sm" onclick="openBudgetModal()">⚙️ Chỉnh nhóm &amp; hạn mức</button>
             </div>
 
-            <div id="expenseCategoriesContainer"></div>
+            <!-- Form ghi chép khoản chi mới -->
+            <form class="quick-expense-form" onsubmit="handleAddExpenseTransaction(event)">
+              <div style="font-size:12.5px; font-weight:700; color:var(--primary-deep); margin-bottom:8px;">
+                + Ghi chép khoản chi mới trong kỳ
+              </div>
+              <div class="quick-expense-grid">
+                <input type="date" id="expDateInput" required />
+                <input type="text" id="expNameInput" placeholder="Tên khoản chi (VD: Tiền nhà, Đi chợ...)" required />
+                <select id="expCategorySelect" class="input-clean"></select>
+                <input type="number" id="expAmountInput" class="money-input" step="1000" min="1000" placeholder="Số tiền (₫)" required />
+              </div>
+              <div class="quick-expense-bottom">
+                <input type="text" id="expNoteInput" placeholder="Ghi chú thêm (không bắt buộc)" />
+                <button type="submit" class="btn btn-primary">+ Thêm khoản chi</button>
+              </div>
+            </form>
+
+            <!-- Thanh theo dõi hạn mức ngân sách theo danh mục -->
+            <div style="font-size:12.5px; font-weight:700; color:var(--text-secondary); margin-bottom:8px;">
+              Tổng hợp chi tiêu theo danh mục (Thực chi / Hạn mức tháng):
+            </div>
+            <div class="budget-summary-grid" id="budgetSummaryGrid"></div>
+
+            <!-- Bộ lọc & Bảng nhật ký chi tiêu -->
+            <div class="expense-toolbar">
+              <div class="expense-filter-group">
+                <select id="expenseFilterCategory" class="input-clean" style="width:auto; min-width:170px;" onchange="renderExpensesSection()">
+                  <option value="ALL">Tất cả danh mục chi</option>
+                </select>
+                <input type="text" id="expenseSearchInput" style="max-width:230px;" placeholder="🔍 Tìm khoản chi..." oninput="renderExpensesSection()" />
+              </div>
+              <span class="badge badge-amber" id="expenseFilteredTotalBadge">Tổng hiển thị: 0 ₫</span>
+            </div>
+
+            <div class="expense-table-wrap">
+              <table class="expense-table">
+                <thead>
+                  <tr>
+                    <th>Ngày</th>
+                    <th>Khoản chi</th>
+                    <th>Danh mục</th>
+                    <th style="text-align:right;">Số tiền</th>
+                    <th style="text-align:center;">Xóa</th>
+                  </tr>
+                </thead>
+                <tbody id="expenseTransactionsBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
 
@@ -1280,7 +1406,7 @@
           </label>
           <label class="checkbox-item">
             <input type="checkbox" id="optIncludeDetails" checked onchange="updateExcelPreview()" />
-            <span>Chi tiết từng khoản thu nhập &amp; chi tiêu theo danh mục</span>
+            <span>Chi tiết từng khoản thu nhập &amp; nhật ký giao dịch chi tiêu</span>
           </label>
           <label class="checkbox-item">
             <input type="checkbox" id="optIncludePyramid" checked onchange="updateExcelPreview()" />
@@ -1313,7 +1439,7 @@
         <input type="month" id="newMonthPicker" class="input-clean" />
         <label class="checkbox-item" style="margin-top:12px;">
           <input type="checkbox" id="cloneCurrentMonthCheckbox" checked />
-          <span>Sao chép cấu trúc thu nhập, danh mục chi &amp; tỷ lệ tháp từ tháng hiện tại</span>
+          <span>Sao chép nguồn thu nhập cố định, hạn mức ngân sách &amp; tỷ lệ tháp từ tháng hiện tại</span>
         </label>
       </div>
       <div class="modal-foot">
@@ -1323,7 +1449,27 @@
     </div>
   </div>
 
-  <!-- Modal 3: Admin User Registry Viewer -->
+  <!-- Modal 3: Manage Expense Categories & Budget Caps -->
+  <div class="modal-backdrop" id="budgetModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>⚙️ Quản Lý Danh Mục &amp; Hạn Mức Chi Tiêu</h2>
+        <button class="modal-close" onclick="closeModal('budgetModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">
+          Thiết lập tên nhóm chi tiêu và hạn mức trần tối đa mỗi tháng cho từng nhóm:
+        </p>
+        <div id="budgetModalList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        <button class="btn btn-outline btn-sm" style="margin-top:12px;" onclick="addBudgetCategoryInModal()">+ Thêm nhóm chi mới</button>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" onclick="closeModal('budgetModal')">Xong</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Admin User Registry Viewer -->
   <div class="modal-backdrop" id="adminModal">
     <div class="modal">
       <div class="modal-head">
